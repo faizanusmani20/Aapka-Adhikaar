@@ -1,92 +1,119 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Adhikaar helps people understand everyday rights in plain language and create RTI applications.">
-<meta name="theme-color" content="#f7f8f5">
+<meta name="description" content="Adhikaar helps people understand everyday rights in plain language, create RTI and complaint drafts, and track legal deadlines — works offline in English, Hinglish and Hindi.">
+<meta name="theme-color" content="#176b55">
 <title>Adhikaar — Know Your Rights, Know Your Next Step</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>
+(function () {
+  // Manifest is only fetchable over http(s); skip it on file:// so double-click use stays clean.
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    var manifest = document.createElement("link");
+    manifest.rel = "manifest";
+    manifest.href = "manifest.webmanifest";
+    document.head.appendChild(manifest);
+  }
+})();
+</script>
 <link rel="stylesheet" href="style.css">
-  
-
 </head>
 
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
+
 <header class="topbar">
   <nav class="nav" aria-label="Primary navigation">
-    <a href="#" class="brand" aria-label="Adhikaar home">
+    <a href="#top" class="brand" aria-label="Adhikaar home">
       <span class="logo" aria-hidden="true"></span>
-      Adhikaar<span class="brand-dot">.</span>
+      <span class="brand-name">Adhikaar<span class="brand-dot">.</span></span>
     </a>
     <div class="nav-links">
       <a href="#rights">Find my rights</a>
-      <a href="#rti">RTI generator</a>
+      <a href="#documents">Documents</a>
+      <a href="#tools">Tools</a>
+      <a href="#helplines">Helplines</a>
       <a href="#about">About</a>
     </div>
-    <a class="nav-cta" href="#rights">Get help →</a>
+    <div class="nav-actions">
+      <button class="icon-btn install-btn" id="installBtn" type="button" hidden title="Install Adhikaar as an app">Install</button>
+      <a class="github-star" href="https://github.com/faizanusmani20/Aapka-Adhikaar" target="_blank" rel="noopener noreferrer" aria-label="Star Aapka-Adhikaar on GitHub" title="Star this project on GitHub">
+        <svg class="gh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span class="gh-label">Star on GitHub</span>
+        <svg class="gh-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2l2.9 6.26 6.85.62-5.18 4.53 1.55 6.73L12 16.7l-6.12 3.44 1.55-6.73L2.25 8.88l6.85-.62L12 2z"/></svg>
+      </a>
+      <a class="nav-cta" href="#rights">Get help →</a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
   </nav>
+  <div class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
+    <a class="mobile-link" href="#rights">Find my rights <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="#documents">Documents <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="#tools">Tools &amp; deadlines <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="#helplines">Helplines <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="#about">About <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="https://github.com/faizanusmani20/Aapka-Adhikaar" target="_blank" rel="noopener noreferrer">Star on GitHub <span aria-hidden="true">★</span></a>
+    <a class="primary-btn mobile-cta" href="#rights">Get help →</a>
+  </div>
 </header>
 
-<main>
-  <section class="hero container">
+<main id="main">
+  <!-- HERO -->
+  <section class="hero container" id="top">
     <div>
-      <span class="eyebrow">Everyday rights, made simple</span>
+      <span class="eyebrow">Everyday rights, made simple · Works offline</span>
       <h1>Know your rights.<br><span>Know your next step.</span></h1>
       <p class="hero-copy">
-        Something went wrong with your landlord, a seller, your workplace or a government office?
-        Tell Adhikaar what happened in your own words. We'll turn it into clear, practical guidance.
+        Something went wrong with your landlord, a seller, your workplace, a bank or a government office?
+        Tell Adhikaar what happened in English, Hinglish or हिंदी. We'll turn it into clear, practical guidance
+        and ready-to-review document drafts — even without internet.
       </p>
       <div class="hero-proof">
         <span>✓ <b>Plain language</b></span>
-        <span>✓ English + Hindi + Hinglish</span>
+        <span>✓ English · Hinglish · हिंदी</span>
+        <span>✓ Works offline</span>
         <span>✓ No legal jargon</span>
+      </div>
+      <div class="hero-cta">
+        <a class="primary-btn hero-btn" href="#rights">Find my rights →</a>
+        <a class="secondary-btn hero-btn" href="#documents">Create a document</a>
       </div>
     </div>
     <div class="hero-visual" aria-hidden="true">
-      <div class="hero-orbit">
-        <div class="orbit-center">अधि.</div>
+      <div class="hero-stage" id="heroStage">
+        <div class="stage-glow"></div>
+        <div class="stage-ring ring-outer"></div>
+        <div class="stage-ring ring-inner"></div>
+        <div class="statue-shadow"></div>
+        <canvas id="statueCanvas"></canvas>
+        <div class="statue-fallback" id="statueFallback"><span>⚖</span></div>
         <div class="float-card fc1"><strong>✓</strong> Know your rights</div>
         <div class="float-card fc2"><strong>→</strong> Next steps</div>
-        <div class="float-card fc3"><strong>₹</strong> Everyday issues</div>
+        <div class="float-card fc3"><strong>⚖</strong> Scales of justice</div>
       </div>
+      <p class="statue-caption"><span class="caption-dot"></span>Lady Justice — the law is blind</p>
     </div>
   </section>
 
+  <!-- RIGHTS CATEGORIES -->
   <section class="section container" id="rights">
     <div class="section-head">
       <div>
         <h2>What can we help with?</h2>
-        <p>Pick a topic or describe your situation below.</p>
+        <p>Pick a topic or describe your situation below. 60+ plain-language guides across 15 areas.</p>
       </div>
       <a class="section-link" href="#searchBox">Describe a problem →</a>
     </div>
-
-    <div class="topic-grid">
-      <button class="topic-card" data-cat="tenant">
-        <span class="topic-icon">⌂</span><strong>Rent & Landlord</strong><small>Deposit, eviction, repairs</small>
-      </button>
-      <button class="topic-card" data-cat="consumer">
-        <span class="topic-icon">🛍</span><strong>Consumer</strong><small>Refunds, products, billing</small>
-      </button>
-      <button class="topic-card" data-cat="rti">
-        <span class="topic-icon">▤</span><strong>Govt & RTI</strong><small>Information, applications</small>
-      </button>
-      <button class="topic-card" data-cat="workplace">
-        <span class="topic-icon">▥</span><strong>Workplace</strong><small>Salary, termination</small>
-      </button>
-      <button class="topic-card" data-cat="police">
-        <span class="topic-icon">⚖</span><strong>Police / FIR</strong><small>Theft, complaints</small>
-      </button>
-      <button class="topic-card" data-cat="property">
-        <span class="topic-icon">⌖</span><strong>Property / Land</strong><small>Encroachment, possession</small>
-      </button>
-    </div>
+    <div class="topic-grid" id="topicGrid"></div>
   </section>
 
-  <section class="tool-wrap container">
+  <!-- GUIDANCE SEARCH + RESULT -->
+  <section class="tool-wrap container" id="tool">
     <div class="tool">
       <div class="search-card" id="searchBox">
         <div class="card-top">
@@ -97,15 +124,7 @@
           <span class="status-pill" id="activeTopic">All topics</span>
         </div>
 
-        <div class="chips" id="categoryRow" aria-label="Problem categories">
-          <button class="chip active" data-cat="all">All</button>
-          <button class="chip" data-cat="tenant">Rent</button>
-          <button class="chip" data-cat="consumer">Consumer</button>
-          <button class="chip" data-cat="rti">RTI / Govt</button>
-          <button class="chip" data-cat="workplace">Workplace</button>
-          <button class="chip" data-cat="police">Police</button>
-          <button class="chip" data-cat="property">Property</button>
-        </div>
+        <div class="chips" id="categoryRow" aria-label="Problem categories"></div>
 
         <div class="search-box">
           <textarea id="queryInput" maxlength="600"
@@ -113,11 +132,20 @@
             placeholder="Example: Mera landlord security deposit wapas nahi de raha hai, 2 mahine ho gaye..."></textarea>
           <div class="search-footer">
             <span class="search-meta" id="searchHint">You can write in English, Hindi or Hinglish.</span>
-            <div>
+            <div class="search-footer-right">
               <span class="search-meta" id="charCount">0/600</span>
               <button class="clear-btn" id="clearQuery" type="button">Clear</button>
             </div>
           </div>
+        </div>
+
+        <div class="voice-row" id="voiceRow">
+          <button class="voice-btn" id="voiceBtn" type="button" hidden>🎙 Speak</button>
+          <select id="voiceLang" aria-label="Voice input language" hidden>
+            <option value="en-IN">English (India)</option>
+            <option value="hi-IN">हिंदी (Hindi)</option>
+          </select>
+          <span class="search-meta" id="voiceHint" hidden>Voice input uses your browser and may need internet.</span>
         </div>
 
         <div class="search-actions">
@@ -133,6 +161,8 @@
             <button class="example-btn" data-ex="Landlord is not returning my security deposit even after 2 months of vacating">Deposit not returned</button>
             <button class="example-btn" data-ex="I received an eviction notice with no proper reason or notice period">Sudden eviction</button>
             <button class="example-btn" data-ex="I bought a phone online and it arrived damaged, seller refuses refund">Damaged product</button>
+            <button class="example-btn" data-ex="Mera UPI se paise kat gaye aur paisa wapas nahi aaya">UPI fraud</button>
+            <button class="example-btn" data-ex="Salary nahi mili company ne 2 mahine se">Salary not paid</button>
             <button class="example-btn" data-ex="I want to know why my ration card application was rejected by the government office">RTI question</button>
           </div>
         </div>
@@ -148,622 +178,142 @@
     </div>
   </section>
 
-  <section class="rti-section" id="rti">
-    <div class="container">
-      <div class="rti-grid">
-        <div class="rti-info">
-          <span class="eyebrow">RTI made easier</span>
-          <h2>Turn a question into a proper <span>RTI application.</span></h2>
-          <p>
-            Don't know how to format an RTI request? Give us the department, your details and what
-            you want to know. Adhikaar creates a simple application you can review, copy or download.
-          </p>
-          <div class="rti-points">
-            <div class="rti-point"><i>1</i> Explain what information you need</div>
-            <div class="rti-point"><i>2</i> Generate a formatted application</div>
-            <div class="rti-point"><i>3</i> Review before you submit</div>
-          </div>
+  <!-- DOCUMENT GENERATORS -->
+  <section class="section container" id="documents">
+    <span id="rti" class="anchor-compat" aria-hidden="true"></span>
+    <div class="section-head">
+      <div>
+        <h2>Document generators</h2>
+        <p>Create ready-to-review drafts offline. Copy, download, print or listen — drafts auto-save on this device.</p>
+      </div>
+      <span class="status-pill" id="docCount">6 templates</span>
+    </div>
+
+    <div class="doc-tabs" id="docTabs" role="tablist" aria-label="Document types"></div>
+
+    <div class="doc-workspace">
+      <div class="doc-form-card">
+        <div class="form-head">
+          <strong id="docTitle">RTI Application</strong>
+          <span class="status-pill" id="docBadge">Sec 6(1) RTI Act 2005</span>
         </div>
-
-        <div class="rti-form">
-          <div class="form-head"><strong>Draft your RTI</strong><span class="status-pill">Section 6(1)</span></div>
-          <div class="progress" aria-label="Form completion"><span id="rtiProgress"></span></div>
-
-          <div class="field">
-            <label for="rtiDept">Department / Public Authority</label>
-            <input id="rtiDept" type="text" placeholder="e.g. Municipal Corporation of Mathura">
-          </div>
-          <div class="field">
-            <label for="rtiName">Your name</label>
-            <input id="rtiName" type="text" placeholder="e.g. Rohit Sharma">
-          </div>
-          <div class="field">
-            <label for="rtiAddress">Your address</label>
-            <input id="rtiAddress" type="text" placeholder="e.g. 12, Krishna Nagar, Mathura, UP">
-          </div>
-          <div class="field">
-            <label for="rtiQuestion">What do you want to know?</label>
-            <textarea id="rtiQuestion" placeholder="e.g. Why was my ration card application rejected and what is its current status?"></textarea>
-          </div>
-
-          <div class="rti-actions">
-            <button class="primary-btn" id="rtiBtn" type="button">Generate application →</button>
-            <button class="example-rti" id="useRtiExample" type="button">Use an example</button>
-          </div>
-        </div>
-
-        <div class="rti-result" id="rtiResult">
-          <div class="rti-result-head">
-            <strong>Your application</strong><span class="rti-badge">Draft</span>
-          </div>
-          <div class="rti-output" id="rtiOutput">Your formatted RTI application will appear here once you fill the form and click “Generate application”.</div>
-          <div class="rti-actions-bottom">
-            <button class="secondary-btn" id="rtiCopy" type="button">Copy</button>
-            <button class="secondary-btn" id="rtiDownload" type="button">Download .txt</button>
-          </div>
+        <div class="doc-fields" id="docFields"></div>
+        <div class="rti-actions">
+          <button class="primary-btn" id="docGenerate" type="button">Generate document →</button>
+          <button class="example-rti" id="docExample" type="button">Fill example</button>
+          <button class="example-rti" id="docClear" type="button">Clear</button>
         </div>
       </div>
+
+      <div class="doc-preview-card" id="docPreviewCard">
+        <div class="rti-result-head">
+          <strong>Your draft</strong><span class="rti-badge" id="docDraftBadge">Draft</span>
+        </div>
+        <div class="rti-output" id="docOutput" tabindex="0"></div>
+        <div class="rti-actions-bottom" id="docActions">
+          <button class="secondary-btn" id="docCopy" type="button">Copy</button>
+          <button class="secondary-btn" id="docDownload" type="button">Download .txt</button>
+          <button class="secondary-btn" id="docPrint" type="button">Print</button>
+          <button class="secondary-btn" id="docListen" type="button">Listen</button>
+        </div>
+        <div class="result-note">
+          <strong>Note:</strong> Drafts are saved only in this browser. Review everything, fill blanks and verify current rules, fees and formats before submitting.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <section class="section container" id="tools">
+    <div class="section-head">
+      <div>
+        <h2>Deadlines &amp; saved cases</h2>
+        <p>Track important legal timelines and revisit the guidance you saved on this device.</p>
+      </div>
+    </div>
+    <div class="tool-grid">
+      <div class="search-card">
+        <h3 class="card-title">Deadline calculator</h3>
+        <p class="card-sub">Choose a filing or waiting period, enter the start date, and see your deadlines.</p>
+        <div class="field">
+          <label for="deadlineType">Scenario</label>
+          <select id="deadlineType"></select>
+        </div>
+        <div class="field">
+          <label for="deadlineDate" id="deadlineDateLabel">Start date</label>
+          <input type="date" id="deadlineDate">
+        </div>
+        <button class="primary-btn" id="calcDeadline" type="button">Calculate deadlines</button>
+        <div class="deadline-result" id="deadlineResult" aria-live="polite"></div>
+      </div>
+
+      <div class="search-card">
+        <div class="card-top">
+          <div>
+            <h3 class="card-title">Saved cases</h3>
+            <p class="card-sub">Guidance you save is stored only in this browser.</p>
+          </div>
+          <span class="status-pill" id="historyCount">0 saved</span>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HELPLINES -->
+  <section class="section container" id="helplines">
+    <div class="section-head">
+      <div>
+        <h2>Helplines &amp; free legal aid</h2>
+        <p>Key national numbers and portals. Numbers, schemes and links can change — verify before relying on them.</p>
+      </div>
+    </div>
+    <div class="helpline-search">
+      <input id="helplineSearch" type="search" placeholder="Search: cyber, women, consumer, legal aid, pension…" aria-label="Search helplines">
+    </div>
+    <div class="helpline-grid" id="helplineGrid"></div>
+
+    <div class="aid-callout">
+      <h3>Free legal aid (NALSA / DLSA)</h3>
+      <p>
+        If you cannot afford a lawyer, you may be eligible for free legal aid through the District Legal Services Authority (DLSA)
+        in your district court. Call <strong>15100</strong> or visit <a href="https://nalsa.gov.in" target="_blank" rel="noopener">nalsa.gov.in</a>.
+        Legal aid can include a free lawyer, drafting help, court-fee exemption and Lok Adalat/mediation support.
+      </p>
+      <p class="aid-eligibility">
+        <strong>Commonly eligible:</strong> women, children, SC/ST members, persons with disabilities, industrial workmen,
+        persons in custody, victims of trafficking/disaster/ethnic violence, and persons whose income is below the state limit.
+      </p>
     </div>
   </section>
 </main>
 
 <footer id="about">
   <div class="container footer-row">
-    <span class="footer-brand">Adhikaar.</span>
-    <span class="footer-note">A student project for civic and legal awareness. Guidance is informational and is not a substitute for professional legal advice. Verify current rules, fees and timelines before filing.</span>
+    <div class="footer-identity">
+      <span class="footer-brand">Adhikaar.</span>
+      <a class="footer-github" href="https://github.com/faizanusmani20/Aapka-Adhikaar" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        Star on GitHub
+      </a>
+    </div>
+    <span class="footer-note">
+      A student project for civic and legal awareness. Guidance and generated documents are informational and are not a substitute
+      for professional legal advice. Laws, fees, timelines and helpline numbers can change — verify current rules before filing.
+      Works offline; everything you type stays on this device.
+    </span>
   </div>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>
-const KB = [
-  {
-    cat:"tenant",
-    keywords:["deposit","security deposit","advance","not returning","refund deposit","vacate","vacated",
-      "paisa","paise","paisa wapas","paise wapas","paisa nahi de","paise nahi de","paisa nahi diya","paise nahi diya",
-      "wapas nahi","nahi de raha","nahi de rha","nahi laut","advance wapas","deposit wapas","landlord paise","makan malik paise"],
-    title:"Security Deposit Not Returned",
-    law:"Model Tenancy Act, 2021 — Sec. 10 · State Rent Control Acts",
-    facts:[
-      "Landlords are generally required to refund the security deposit within 1–2 months of you vacating (varies by state), after deducting only for actual damages beyond normal wear and tear.",
-      "Withholding the full deposit without an itemised reason is not permitted under most state rent control frameworks."
-    ],
-    steps:[
-      "Send a written refund request (email or registered post) with the vacating date, as proof of formal demand.",
-      "If ignored for 15–30 days, file a complaint with your local Rent Authority / Rent Control Court.",
-      "Keep the original rent agreement and move-out photos — these are your strongest evidence.",
-      "For amounts under ₹20 lakh in dispute, Consumer Court can also be an option depending on the state."
-    ]
-  },
-  {
-    cat:"tenant",
-    keywords:["eviction","evict","no notice","kicked out","landlord asking to leave","forced to vacate",
-      "ghar khali karo","makan khali","nikal raha","nikal rha","zabardasti khali","bina notice","ghar se nikal",
-      "khali karne","khali karwa","makan malik ghar","ghar khali karwa"],
-    title:"Eviction Without Proper Notice",
-    law:"Model Tenancy Act, 2021 — Sec. 21 · State Rent Control Acts",
-    facts:[
-      "A landlord cannot forcibly evict a tenant without following due legal process — this includes a written notice period as specified in your rent agreement (commonly 1 month, but varies).",
-      "Eviction generally requires a valid ground (non-payment, misuse of property, landlord's own need, etc.) and often a court/Rent Authority order if the tenant contests it."
-    ],
-    steps:[
-      "Do not vacate immediately under pressure — ask for the eviction notice in writing.",
-      "Check your rent agreement for the agreed notice period and grounds for termination.",
-      "If there's no valid notice or ground, you can approach the Rent Authority or file for an injunction in civil court.",
-      "Illegal lockouts or utility disconnection to force eviction can themselves be reported to police."
-    ]
-  },
-  {
-    cat:"tenant",
-    keywords:["repair","not fixing","leakage","broken","maintenance not done","landlord refuses repair",
-      "theek nahi kara","marammat nahi","paani tapak","pipe kharab","bijli kharab","repair nahi kara rha"],
-    title:"Landlord Not Carrying Out Repairs",
-    law:"Model Tenancy Act, 2021 — Sec. 13 (Repairs &amp; Maintenance)",
-    facts:[
-      "Structural repairs (roof, plumbing, electrical wiring) are typically the landlord's responsibility, while minor day-to-day upkeep is usually the tenant's, unless the agreement states otherwise."
-    ],
-    steps:[
-      "Send a written repair request with photos and a reasonable deadline.",
-      "If unresolved, you may (depending on your agreement) get the repair done and deduct reasonable cost from rent — document everything.",
-      "Escalate to the Rent Authority if the issue affects habitability and is ignored."
-    ]
-  },
-  {
-    cat:"consumer",
-    keywords:["refund","damaged product","defective","seller refuses","online purchase","faulty","warranty",
-      "paisa wapas nahi","refund nahi de raha","product kharab","saman kharab","dukandar paisa","paise wapas nahi kar raha"],
-    title:"Defective Product / Refund Refused",
-    law:"Consumer Protection Act, 2019 — Sec. 2(47), Sec. 35",
-    facts:[
-      "Selling a defective or damaged product without informing the buyer, or refusing a reasonable refund/replacement/repair, counts as an 'unfair trade practice' or 'deficiency in service'.",
-      "E-commerce platforms are also directly accountable under the Consumer Protection (E-Commerce) Rules, 2020."
-    ],
-    steps:[
-      "Raise a formal complaint with the seller/platform in writing, keep order ID, photos, and chat/email records.",
-      "If unresolved in 30 days, file a complaint on the National Consumer Helpline (1915 / consumerhelpline.gov.in) or e-daakhil portal.",
-      "For claims up to ₹1 crore, District Consumer Disputes Redressal Commission is the right forum — filing is low-cost and doesn't need a lawyer."
-    ]
-  },
-  {
-    cat:"consumer",
-    keywords:["overcharged","fake product","misleading ad","false claim","billing issue","wrong bill"],
-    title:"Overcharging / Misleading Claims",
-    law:"Consumer Protection Act, 2019 — Sec. 2(28) 'Unfair Trade Practice'",
-    facts:[
-      "Charging above MRP, hidden charges not disclosed upfront, and false/misleading advertising are all prohibited."
-    ],
-    steps:[
-      "Collect the bill/receipt and any advertisement or listing showing the discrepancy.",
-      "File a complaint via the National Consumer Helpline (1915) — many issues are resolved through mediation without going to court.",
-      "For persistent violations, complaints can also be sent to the Central Consumer Protection Authority (CCPA)."
-    ]
-  },
-  {
-    cat:"rti",
-    keywords:["rti","right to information","application rejected","government office","scheme status","ration card","government record"],
-    title:"Getting Information From a Government Office",
-    law:"Right to Information Act, 2005 — Sec. 6(1)",
-    facts:[
-      "Any citizen can request information from a 'public authority' (government department, PSU, government-funded body) by submitting a simple written application.",
-      "The department is legally required to respond within 30 days (48 hours if it concerns life or liberty)."
-    ],
-    steps:[
-      "Identify the correct Public Information Officer (PIO) for the department — use the RTI form below to generate your application.",
-      "Submit with the prescribed fee (usually ₹10, waived for BPL applicants) via post, in person, or the RTI Online Portal for central bodies.",
-      "If no response in 30 days, or you're unsatisfied, file a First Appeal with the department's Appellate Authority within 30 days.",
-      "If still unresolved, escalate to the State/Central Information Commission."
-    ]
-  },
-  {
-    cat:"police",
-    keywords:["robbery","robbed","chori","theft","stolen","police report","file fir","fir kaise","police complaint",
-      "chori ho gaya","luta","lut gaya","dacoity","snatched","chain snatching","mobile chori","police nahi sun rahi",
-      "police report kaise karein","report police","chori ki report"],
-    title:"Reporting a Robbery / Theft to Police",
-    law:"Code of Criminal Procedure (CrPC), Sec. 154 · Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023",
-    facts:[
-      "Robbery and theft are cognizable offences — the police are legally required to register a First Information Report (FIR) and cannot refuse without valid reason.",
-      "You have the right to a free copy of the FIR immediately after it is registered."
-    ],
-    steps:[
-      "Go to the police station with jurisdiction over where the incident happened (or any station — a 'Zero FIR' can be transferred later).",
-      "Give a clear, written account: what was stolen/taken, when, where, and any description of the person(s) involved.",
-      "Insist on the FIR being registered on the spot — under Sec. 154 CrPC, refusal to register a cognizable offence is itself punishable.",
-      "If the police refuse, you can (a) approach the Superintendent of Police in writing, or (b) file a complaint directly with a Magistrate under Sec. 156(3) CrPC, or (c) use the online FIR portal available in most states.",
-      "Keep the FIR copy and reference number — needed for insurance claims, replacement documents, or further investigation follow-up."
-    ]
-  },
-  {
-    cat:"police",
-    keywords:["harassment by police","police nahi madad","police complaint against","custody","police brutality","wrongful arrest"],
-    title:"Complaint Against Police Misconduct",
-    law:"Police Act, 1861 (state amendments) · Art. 21, Constitution of India",
-    facts:[
-      "Citizens can file a complaint against police misconduct with the State Human Rights Commission or the Police Complaints Authority set up in most states."
-    ],
-    steps:[
-      "Document the incident with date, officer details (if known), and any witnesses.",
-      "File a written complaint with the Superintendent of Police or the district's Police Complaints Authority.",
-      "If unresolved, escalate to the State Human Rights Commission or National Human Rights Commission (nhrc.nic.in)."
-    ]
-  },
-  {
-    cat:"property",
-    keywords:["kabza","zameen par kabza","zameen","jameen","encroachment","illegal possession","land grab",
-      "kabza kar liya","kabza ho gaya","property dispute","unauthorized possession","zameen hadap","plot par kabza",
-      "jamin par kabza","kisi ne kabza","neighbour kabza","padosi kabza","zameen kabza ho gya","zameen kabza ho gaya"],
-    title:"Illegal Possession / Encroachment on Your Land",
-    law:"Specific Relief Act, 1963 — Sec. 6 · Bharatiya Nyaya Sanhita (BNS), 2023 — Sec. 329 (Criminal Trespass)",
-    facts:[
-      "If someone takes possession of your land/property without your consent, you can recover possession through a civil suit — and if you act within 6 months of dispossession, Sec. 6 of the Specific Relief Act lets you get an order based on prior possession alone, without proving ownership.",
-      "Forceful or unauthorized entry onto your property is also a criminal offence (criminal trespass) and can be reported to police separately from the civil case."
-    ],
-    steps:[
-      "Gather proof of your ownership/possession — sale deed, mutation records (revenue records), property tax receipts, electricity bill, or witness statements.",
-      "If the encroachment is recent (within 6 months), file a suit for recovery of possession under Sec. 6, Specific Relief Act — this is faster since you only need to prove you were in possession before, not full ownership.",
-      "In parallel, file a police complaint / FIR for criminal trespass if the possession was forceful or without your consent.",
-      "For longer-standing disputes, you may need a full title suit in civil court — consult a property lawyer, as this can take longer.",
-      "Get the land record (Khasra/Khatauni or equivalent) updated and verified at the local Tehsil/Revenue office to strengthen your claim."
-    ]
-  },
-  {
-    cat:"workplace",
-    keywords:["salary not paid","unpaid wages","fired without notice","workplace harassment","termination",
-      "salary nahi de raha","tankhwah nahi","paisa nahi de raha company","naukri se nikal diya","bina notice nikal"],
-    title:"Unpaid Wages / Wrongful Termination",
-    law:"Payment of Wages Act, 1936 · Industrial Disputes Act, 1947",
-    facts:[
-      "Employers are legally required to pay wages on time; withholding wages without valid cause is punishable.",
-      "Termination without notice or due process (for employees covered under applicable labour laws) can be challenged."
-    ],
-    steps:[
-      "Keep salary slips, appointment letter, and any written communication about non-payment or termination.",
-      "File a complaint with the Labour Commissioner's office in your state — this is free and doesn't require a lawyer.",
-      "For organised sector disputes, the Industrial Tribunal / Labour Court is the next step if conciliation fails."
-    ]
-  }
-];
-
-let activeCat = "all";
-
-const categoryMeta = {
-  all: { label: "All", icon: "✦" },
-  tenant: { label: "Rent & Landlord", icon: "⌂" },
-  consumer: { label: "Consumer", icon: "🛍" },
-  rti: { label: "RTI / Govt", icon: "▤" },
-  workplace: { label: "Workplace", icon: "▥" },
-  police: { label: "Police / FIR", icon: "⚖" },
-  property: { label: "Property / Land", icon: "⌖" }
-};
-
-const categoryRow = document.getElementById("categoryRow");
-const queryInput = document.getElementById("queryInput");
-const submitBtn = document.getElementById("submitBtn");
-const caseFile = document.getElementById("caseFile");
-const resultSection = document.getElementById("resultSection");
-const resultMeta = document.getElementById("resultMeta");
-const charCount = document.getElementById("charCount");
-const searchHint = document.getElementById("searchHint");
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
-  }[char]));
-}
-
-function normalize(str) {
-  return str.toLowerCase()
-    .replace(/\bnhi\b/g, "nahi")
-    .replace(/\brha\b/g, "raha")
-    .replace(/\bnhii\b/g, "nahi")
-    .replace(/\bpaiseh?\b/g, "paise")
-    .replace(/\bpese\b/g, "paise")
-    .replace(/\bkr\b/g, "kar")
-    .replace(/\bkro\b/g, "karo");
-}
-
-function matchQuery(query) {
-  const q = normalize(query);
-  let best = null, bestScore = 0;
-
-  KB.forEach(entry => {
-    if (activeCat !== "all" && entry.cat !== activeCat) return;
-    let score = 0;
-
-    entry.keywords.forEach(k => {
-      const nk = normalize(k);
-      if (q.includes(nk)) score += nk.split(" ").length;
-    });
-
-    if (score === 0) {
-      const qWords = q.split(/\s+/);
-      entry.keywords.forEach(k => {
-        const nk = normalize(k);
-        if (nk.split(" ").length === 1 && qWords.includes(nk)) score += 0.5;
-      });
-    }
-
-    if (score > bestScore) {
-      bestScore = score;
-      best = entry;
-    }
-  });
-
-  return bestScore > 0 ? best : null;
-}
-
-function categoryLabel(cat) {
-  return categoryMeta[cat]?.label || cat;
-}
-
-function renderEmpty(message = "Your guidance will appear here.") {
-  caseFile.innerHTML = `
-    <div class="result-empty">
-      <div class="empty-icon">✦</div>
-      <h3>Start with your situation</h3>
-      <p>${escapeHTML(message)}</p>
-      <div class="empty-tip"><span>Tip</span> You don't need legal words. Just explain what happened.</div>
-    </div>
-  `;
-  resultMeta.textContent = "Waiting for your question";
-}
-
-function renderResult(entry, query) {
-  if (!entry) {
-    caseFile.innerHTML = `
-      <div class="no-match">
-        <div class="no-match-icon">?</div>
-        <h3>We couldn't confidently match that</h3>
-        <p>Try describing what happened with a little more detail, or choose a topic above.</p>
-        <div class="suggestion-row">
-          <button class="suggestion" data-fill="Mera landlord security deposit wapas nahi de raha">Security deposit</button>
-          <button class="suggestion" data-fill="Product damaged hai aur seller refund nahi de raha">Refund</button>
-          <button class="suggestion" data-fill="Mujhe government office se information chahiye">Government information</button>
-        </div>
-      </div>
-    `;
-    resultMeta.textContent = "No confident match";
-    bindSuggestions();
-    return;
-  }
-
-  const caseId = "AK-" + Math.floor(1000 + Math.random() * 9000);
-  caseFile.innerHTML = `
-    <article class="result-card-inner">
-      <header class="result-header">
-        <div>
-          <span class="result-kicker">${escapeHTML(categoryLabel(entry.cat))}</span>
-          <div class="case-id">CASE ${caseId}</div>
-        </div>
-        <span class="confidence"><span class="confidence-dot"></span> Matched</span>
-      </header>
-
-      <div class="result-main">
-        <div class="result-title-row">
-          <div class="law-icon">⚖</div>
-          <div>
-            <h2>${escapeHTML(entry.title)}</h2>
-            <p class="law-ref">${escapeHTML(entry.law)}</p>
-          </div>
-        </div>
-
-        <section class="guidance-block">
-          <div class="block-title"><span>01</span> What this means</div>
-          <ul class="guidance-list">
-            ${entry.facts.map(f => `<li>${escapeHTML(f)}</li>`).join("")}
-          </ul>
-        </section>
-
-        <section class="guidance-block next-step-block">
-          <div class="block-title"><span>02</span> What you can do now</div>
-          <ol class="steps-list">
-            ${entry.steps.map((s, i) => `<li><span class="step-number">${i + 1}</span><span>${escapeHTML(s)}</span></li>`).join("")}
-          </ol>
-        </section>
-
-        <div class="result-actions">
-          <button class="secondary-btn" id="copyGuidance">Copy guidance</button>
-          <button class="secondary-btn" id="shareGuidance">Share</button>
-        </div>
-
-        <div class="result-note">
-          <strong>Important:</strong> This is plain-language guidance from Adhikaar's static knowledge base, not professional legal advice. Rules, fees and timelines can vary by state and situation.
-        </div>
-      </div>
-    </article>
-  `;
-
-  resultMeta.textContent = `Matched: ${categoryLabel(entry.cat)}`;
-  const guidanceText = [
-    entry.title,
-    entry.law,
-    "",
-    "What this means:",
-    ...entry.facts.map(f => "• " + f),
-    "",
-    "What you can do now:",
-    ...entry.steps.map((s, i) => `${i + 1}. ${s}`),
-    "",
-    "Adhikaar guidance — verify current rules before filing."
-  ].join("\n");
-
-  document.getElementById("copyGuidance").addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(guidanceText);
-      toast("Guidance copied");
-    } catch {
-      toast("Copy is unavailable in this browser");
-    }
-  });
-
-  document.getElementById("shareGuidance").addEventListener("click", async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: entry.title, text: guidanceText });
-      } catch {}
-    } else {
-      try {
-        await navigator.clipboard.writeText(guidanceText);
-        toast("Guidance copied — ready to share");
-      } catch {
-        toast("Sharing is unavailable here");
-      }
-    }
-  });
-
-  resultSection.classList.add("result-visible");
-}
-
-function bindSuggestions() {
-  document.querySelectorAll(".suggestion").forEach(btn => {
-    btn.addEventListener("click", () => {
-      queryInput.value = btn.dataset.fill;
-      updateCount();
-      queryInput.focus();
-      submitQuery();
-    });
-  });
-}
-
-function submitQuery() {
-  const query = queryInput.value.trim();
-  if (!query) {
-    queryInput.focus();
-    queryInput.classList.add("shake");
-    setTimeout(() => queryInput.classList.remove("shake"), 450);
-    toast("Tell us what happened first");
-    return;
-  }
-
-  submitBtn.classList.add("loading");
-  submitBtn.querySelector(".btn-label").textContent = "Finding guidance…";
-
-  setTimeout(() => {
-    const match = matchQuery(query);
-    renderResult(match, query);
-    submitBtn.classList.remove("loading");
-    submitBtn.querySelector(".btn-label").textContent = "Get my guidance";
-    resultSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, 420);
-}
-
-function updateCount() {
-  const count = queryInput.value.length;
-  charCount.textContent = `${count}/600`;
-  searchHint.textContent = count > 520 ? "Keep it short and focused." : "You can write in English, Hindi or Hinglish.";
-}
-
-function toast(message) {
-  const el = document.getElementById("toast");
-  el.textContent = message;
-  el.classList.add("show");
-  clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
-}
-
-categoryRow.addEventListener("click", e => {
-  const chip = e.target.closest(".chip");
-  if (!chip) return;
-  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-  chip.classList.add("active");
-  activeCat = chip.dataset.cat;
-  const meta = categoryMeta[activeCat];
-  document.getElementById("activeTopic").textContent = activeCat === "all" ? "All topics" : meta.label;
-});
-
-document.querySelectorAll("[data-ex]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    queryInput.value = btn.dataset.ex;
-    updateCount();
-    queryInput.focus();
-    document.getElementById("searchBox").classList.add("focused");
-    setTimeout(() => document.getElementById("searchBox").classList.remove("focused"), 500);
-  });
-});
-
-queryInput.addEventListener("input", updateCount);
-queryInput.addEventListener("keydown", e => {
-  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") submitQuery();
-});
-
-submitBtn.addEventListener("click", submitQuery);
-
-document.getElementById("clearQuery").addEventListener("click", () => {
-  queryInput.value = "";
-  updateCount();
-  queryInput.focus();
-});
-
-document.querySelectorAll(".topic-card").forEach(card => {
-  card.addEventListener("click", () => {
-    const cat = card.dataset.cat;
-    const chip = document.querySelector(`.chip[data-cat="${cat}"]`);
-    if (chip) chip.click();
-    document.getElementById("searchBox").scrollIntoView({ behavior: "smooth", block: "center" });
-    setTimeout(() => queryInput.focus(), 450);
-  });
-});
-
-// RTI generator
-const rtiFields = ["rtiDept", "rtiName", "rtiAddress", "rtiQuestion"];
-const rtiProgress = document.getElementById("rtiProgress");
-
-function updateRTIProgress() {
-  const filled = rtiFields.filter(id => document.getElementById(id).value.trim()).length;
-  rtiProgress.style.width = `${(filled / rtiFields.length) * 100}%`;
-}
-
-rtiFields.forEach(id => document.getElementById(id).addEventListener("input", updateRTIProgress));
-
-document.getElementById("rtiBtn").addEventListener("click", () => {
-  const dept = document.getElementById("rtiDept").value.trim() || "[Department / Public Authority]";
-  const name = document.getElementById("rtiName").value.trim() || "[Your Name]";
-  const address = document.getElementById("rtiAddress").value.trim() || "[Your Address]";
-  const question = document.getElementById("rtiQuestion").value.trim() || "[Your question here]";
-  const today = new Date().toLocaleDateString("en-IN", { day:"numeric", month:"long", year:"numeric" });
-
-  const draft =
-`To,
-The Public Information Officer,
-${dept}
-
-Subject: Application under Section 6(1) of the Right to Information Act, 2005
-
-Sir/Madam,
-
-I, ${name}, residing at ${address}, wish to seek the following information under the Right to Information Act, 2005:
-
-1. ${question}
-
-I request that the above information be provided to me within the statutory period of 30 days as prescribed under Section 7(1) of the RTI Act, 2005.
-
-I am enclosing the prescribed application fee of Rs. 10/- (or proof of BPL status for fee exemption, if applicable).
-
-Please send the response to the address mentioned above.
-
-Thanking you,
-
-Yours faithfully,
-${name}
-Date: ${today}
-Place: __________________`;
-
-  document.getElementById("rtiOutput").textContent = draft;
-  document.getElementById("rtiResult").classList.add("ready");
-  document.getElementById("rtiResult").scrollIntoView({ behavior:"smooth", block:"nearest" });
-});
-
-document.getElementById("rtiDownload").addEventListener("click", () => {
-  const text = document.getElementById("rtiOutput").textContent;
-  if (!text || text.startsWith("Your formatted")) {
-    toast("Generate your application first");
-    return;
-  }
-  const blob = new Blob([text], { type:"text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "Adhikaar_RTI_Application.txt";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-  toast("RTI application downloaded");
-});
-
-document.getElementById("rtiCopy").addEventListener("click", async () => {
-  const text = document.getElementById("rtiOutput").textContent;
-  if (!text || text.startsWith("Your formatted")) {
-    toast("Generate your application first");
-    return;
-  }
-  try {
-    await navigator.clipboard.writeText(text);
-    toast("RTI application copied");
-  } catch {
-    toast("Copy is unavailable in this browser");
-  }
-});
-
-document.getElementById("useRtiExample").addEventListener("click", () => {
-  document.getElementById("rtiDept").value = "Municipal Corporation";
-  document.getElementById("rtiQuestion").value = "Why was my ration card application rejected and what is its current status?";
-  updateRTIProgress();
-  toast("Example added — edit it for your situation");
-});
-
-// Small accessibility helpers
-document.querySelectorAll("button").forEach(btn => {
-  btn.addEventListener("keydown", e => {
-    if (e.key === " " && btn.classList.contains("chip")) e.preventDefault();
-  });
-});
-
-updateCount();
-updateRTIProgress();
-renderEmpty();
-
-</script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="js/kb.js"></script>
+<script src="js/matcher.js"></script>
+<script src="js/generators.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>

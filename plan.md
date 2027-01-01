@@ -1,0 +1,159 @@
+# Adhikaar — Offline Upgrade Plan
+
+## 1. Goal
+
+Turn Adhikaar from a single static demo page into a **fully offline, installable, multilingual (English + Hinglish + हिंदी) legal-awareness web app** with:
+
+- A much broader and more accurate knowledge base (Indian law, updated for BNS/BNSS/BSA 2023 and the 2019–2025 reforms).
+- A smarter matching engine that understands English, Romanized Hinglish and Devanagari Hindi, tolerates spelling mistakes, and handles word-order/grammar slack.
+- Multiple offline document generators, deadline calculator, saved cases, helpline directory and accessibility helpers.
+- Zero network dependency: works by double-clicking `index.html` and as an installable PWA when served over HTTP(S) or localhost.
+
+> **Nature of the app:** educational, plain-language guidance with disclaimers. Not a substitute for a lawyer. Every result tells the user to verify current rules, fees and timelines before filing.
+
+## 2. Non-goals
+
+- No backend, accounts, analytics or network calls. Everything runs and stays in the browser.
+- No AI/LLM calls. Guidance comes from a curated, auditable static knowledge base.
+- Not a filing portal — generated documents are drafts to review, print and submit offline.
+
+## 3. Offline & PWA architecture
+
+- **No external requests**: remove Google Fonts CDN, use an offline system font stack; all assets local.
+- **Scripts are classic (non-module) IIFEs** so they load over `file://` without CORS errors.
+- **PWA layer**: `manifest.webmanifest`, `icons/`, and `sw.js` (cache-first, versioned cache, navigation fallback). The service worker registers only on `http(s)`/`localhost`; `file://` still works fully offline without it.
+- **Storage**: `localStorage` with safe try/catch wrappers for theme, saved cases and generator drafts. Works on `file://` in modern browsers; degrades gracefully if blocked.
+- **Install button** appears only when the browser fires `beforeinstallprompt`.
+
+## 4. File structure
+
+```
+index.html              App shell / sections
+style.css               Full styling + dark theme + print/responsive
+manifest.webmanifest    PWA metadata
+sw.js                   Service worker (offline cache)
+plan.md                 This plan
+icons/                  icon.svg, icon-192.png, icon-512.png
+js/
+  kb.js                 Knowledge base data + category metadata
+  matcher.js            Normalization, Devanagari transliteration, scoring engine
+  generators.js         Document templates (fields + build functions)
+  tools.js              Deadline scenarios + helpline directory
+  app.js                UI state, rendering, storage, PWA, speech helpers
+tests/
+  matcher.test.mjs      Node test suite for matching & KB integrity
+```
+
+## 5. Knowledge base expansion
+
+### 5.1 Data model (per entry)
+
+| Field | Purpose |
+|---|---|
+| `id` | Stable slug (used for saved history) |
+| `cat` | Category key |
+| `title` | Plain-language issue name |
+| `law` | Primary statute / provision reference |
+| `keywords` | English, Hinglish and Devanagari trigger phrases (natural sentences + short terms) |
+| `facts` | "What this means" — accurate plain-language explanation |
+| `steps` | "What you can do now" — ordered, practical actions |
+| `docs` | Evidence/documents to preserve |
+| `help` | Where to complain / who can help (authority, portal, helpline) |
+
+### 5.2 Categories and coverage (target ~60 entries)
+
+1. **Rent & Landlord** — deposit refund, illegal eviction/no notice, repairs & habitability, unfair rent hike/agreement clauses.
+2. **Consumer** — defective product/refund/e-commerce, overcharging/misleading ads/dark patterns, service deficiency, food safety/adulteration.
+3. **RTI & Govt Information** — filing RTI, no reply/deemed refusal, rejection & first/second appeal, fee/exemptions/third-party info.
+4. **Workplace** — unpaid wages (Code on Wages 2019), wrongful termination (Industrial Relations Code 2020), POSH harassment, PF/ESI not deposited, gratuity (Code on Social Security 2020), maternity benefits.
+5. **Police & FIR** — filing FIR/Zero FIR/e-FIR, police refusing FIR, police misconduct/custody, arrest rights, missing person/child.
+6. **Property & Land** — encroachment/illegal possession, builder delay/RERA, registration/mutation/fraud, inheritance & daughter's share.
+7. **Family & Safety** — domestic violence (PWDVA 2005), dowry demand/cruelty, maintenance (BNSS 144), divorce & custody, child/forced marriage, sexual assault & POCSO.
+8. **Cyber & Online** — UPI/OTP/online fraud, hacking/identity theft, cyberbullying/NCII/stalking, sextortion, data privacy (DPDP Act 2023 + Rules 2025).
+9. **Money, Bank & Insurance** — cheque bounce (NI Act 138), unauthorised debit/failed transaction & RBI Ombudsman, loan-recovery harassment, insurance claim rejection.
+10. **Health** — medical negligence, emergency treatment refusal/overcharging, mental health rights (MHCA 2017).
+11. **Education** — RTE 2009 admissions/fees, school fee hike/withholding certificates, ragging.
+12. **Welfare & Documents** — ration card/PDS (NFSA 2013), Aadhaar correction/denial, pension/scholarship DBT, caste/income/domicile certificates, MGNREGA wages, CPGRAMS public grievance.
+13. **Senior, Child & Disability** — senior-citizen maintenance (2007 Act), disability rights (RPwD 2016), child labour & child protection.
+14. **Transport & Traffic** — wrong traffic challan/documents, road accident compensation/MV Act.
+15. **Legal Aid & Courts** — free legal aid (NALSA/DLSA), legal notice/limitation & filing basics.
+
+### 5.3 Accuracy rules
+
+- Prefer current statutes (BNS/BNSS/BSA 2023, labour codes effective 21 Nov 2025, DPDP Rules 2025 phased) and mention older names in parentheses where helpful.
+- Avoid over-specific numbers when states vary; say "varies by state / verify".
+- Never promise outcomes; include the disclaimer in results, documents and footer.
+- Every entry ends up in `tests` validating required fields and that obvious sample queries hit the right topic.
+
+## 6. Matching engine (`js/matcher.js`)
+
+Pipeline (identical for query and KB text):
+
+1. **Devanagari → Latin transliteration** (vowels, matras, consonants, virama, anusvara, nukta letters, digits).
+2. **Token normalization**: lowercase, strip punctuation, map `z→j, q→k, w→v, x→ks`, collapse repeated letters (`aa→a`, `chh→ch`), then variant dictionary (`nhi→nahi`, `rha→raha`, `paise/pese→paisa`, `kr→kar`, `kyun→kyu`, etc.).
+3. **Scoring** against each KB entry (optionally filtered by category):
+   - Multi-word keyword phrase found contiguously in the query → strong bonus (weighted by IDF of its content words).
+   - Exact content-token match → `idf × 1.5`.
+   - Fuzzy match via consonant skeleton (same first letter, length close) → `idf × 0.5` (handles `police/pulis`, transliteration drift, typos).
+   - Stopwords (English + Hinglish filler words) ignored for token scoring but kept for phrase matching.
+4. **Threshold + confidence**: no match below minimum score; otherwise return best entry + runner-up + label (`Strong` / `Good` / `Possible` match).
+5. Category chip filters the search; if nothing matches within the active category, offer "Search all topics".
+
+## 7. New features
+
+### 7.1 Document generators (6 templates)
+
+Tabs with dynamic forms, live draft preview, validation, copy, download `.txt`, print, listen, fill example, clear, and auto-saved drafts per template:
+
+1. RTI Application — Sec 6(1) RTI Act 2005 (multi-question, fee/BPL options).
+2. RTI First Appeal — Sec 19(1) (no reply / rejection / partial info).
+3. Consumer Complaint — Sec 35 CPA 2019 (opposite party, facts, relief).
+4. Police Complaint / FIR Request — BNSS 2023 (offence type, incident details).
+5. Rent Deposit Refund Demand Notice — Model Tenancy Act / state rent law.
+6. Complaint to Labour Commissioner — unpaid wages / termination.
+
+### 7.2 Tools
+
+- **Deadline calculator** (date input → computed dates + days remaining/overdue):
+  - RTI reply + first-appeal window
+  - RTI first appeal → response + second appeal window
+  - Consumer complaint (2 years)
+  - Cheque bounce 30 + 15 + 30 days
+  - POSH complaint (3 + 3 months extension)
+  - Insurance Ombudsman (1 year from rejection)
+- **Saved cases**: save guidance results to `localStorage`, reopen or delete them; stored references re-render from KB.
+- **Helplines & legal aid**: searchable directory of trusted national numbers/portals with `tel:` links + NALSA/DLSA free legal aid explainer.
+- **Accessibility & convenience**: dark/light theme toggle (persisted, respects system), text-to-speech "Listen" (Web Speech API), voice input for the search box (SpeechRecognition when supported), copy/share/download/print, keyboard shortcuts (Ctrl/⌘+Enter), toasts, skip link, focus styles, reduced-motion support.
+
+## 8. UI/UX changes
+
+- Same brand identity (green/amber, Manrope-like headings via system stack, orbit hero) but cleaner navigation: Find my rights · Documents · Tools · Helplines · About.
+- Topic grid + category chips generated from KB metadata (single source of truth).
+- Result card adds "Documents to keep" and "Where to go / help" sections, match confidence, related topics, and actions (Copy, Save, Share, Listen, Download .txt).
+- Responsive layout for mobile; readable dark theme.
+
+## 9. Testing & verification
+
+- `node --test tests/matcher.test.mjs`:
+  - KB integrity (unique ids, valid categories, non-empty fields, Devanagari + Hinglish keywords present).
+  - English, Hinglish, Devanagari and typo queries resolve to expected entries.
+  - Stopword-only / garbage queries return no match.
+  - Category filtering works.
+- Syntax check every JS file with `node --check`.
+- Manual smoke checks via a local static server (PWA/service worker) and direct `file://` open.
+
+## 10. Rollout order
+
+1. `plan.md`
+2. `js/kb.js` (knowledge base + categories)
+3. `js/matcher.js` + tests and tuning
+4. `js/generators.js`, `js/tools.js`
+5. `index.html`, `style.css`, `js/app.js`
+6. PWA files (`manifest.webmanifest`, `sw.js`, icons)
+7. Run tests, syntax checks, fix issues, summarize usage.
+
+## 11. Known limits (to state in UI)
+
+- Laws, fee amounts, helpline numbers and portal names change; app content is educational and needs periodic review.
+- Speech recognition/voice support depends on browser and may require internet despite the rest of the app being offline.
+- localStorage data is per-browser/device and can be cleared by the user.
