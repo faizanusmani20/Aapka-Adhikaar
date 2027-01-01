@@ -1,4 +1,6 @@
-/* Adhikaar hero — Three.js "Lady Justice" statue with GSAP motion.
+/* Adhikaar hero — Three.js classical "Lady Justice" statue with GSAP motion.
+   Statue mesh is adapted from the CC0 "Greek Goddess Marble Statue" scan (mint.gg);
+   sword, scales, pedestal, lighting and motion are built locally in code.
    Uses only local vendor libs so it works offline and over file://. */
 (function () {
   "use strict";
@@ -7,7 +9,6 @@
   const THREE = window.THREE || null;
   const stage = document.getElementById("heroStage");
   const canvas = document.getElementById("statueCanvas");
-  const visual = document.querySelector(".hero-visual");
   const reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   /* ─────────────────────────────────────────────────────────────
@@ -65,217 +66,332 @@
   }
 
   /* ─────────────────────────────────────────────────────────────
-     Three.js: sculpture builder
+     Geometry helpers
      ───────────────────────────────────────────────────────────── */
-  function buildStatue(THREE) {
+  const UP = new THREE.Vector3 ? new THREE.Vector3(0, 1, 0) : null;
+
+  function addMesh(parent, geo, mat, x, y, z) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    parent.add(m);
+    return m;
+  }
+
+  function limb(parent, from, to, rFrom, rTo, mat, seg) {
+    const dir = new THREE.Vector3().subVectors(to, from);
+    const len = dir.length();
+    const geo = new THREE.CylinderGeometry(rTo, rFrom, len, seg || 8, 1, false);
+    const m = new THREE.Mesh(geo, mat);
+    m.position.copy(from).addScaledVector(dir, 0.5);
+    m.quaternion.setFromUnitVectors(UP, dir.clone().normalize());
+    parent.add(m);
+    return m;
+  }
+
+  /* Diamond-section tapering blade with crisp flat facets. */
+  function makeBladeGeometry(length, halfWidth, thickness) {
+    const stations = [
+      [0, 0.92, 1.0],
+      [0.07, 1.0, 1.0],
+      [0.55, 0.86, 0.95],
+      [0.78, 0.66, 0.8],
+      [0.92, 0.36, 0.5],
+      [1, 0.02, 0.08]
+    ];
+    const positions = [];
+    stations.forEach(s => {
+      const y = length * s[0], w = halfWidth * s[1], th = thickness * s[2];
+      positions.push(-w, y, 0, 0, y, th, w, y, 0, 0, y, -th);
+    });
+    const indices = [];
+    const rings = stations.length;
+    for (let s = 0; s < rings - 1; s++) {
+      for (let k = 0; k < 4; k++) {
+        const a = s * 4 + k;
+        const b = s * 4 + (k + 1) % 4;
+        const c = (s + 1) * 4 + k;
+        const d = (s + 1) * 4 + (k + 1) % 4;
+        indices.push(a, b, d, a, d, c);
+      }
+    }
+    indices.push(0, 2, 1, 0, 3, 2);
+    const last = (rings - 1) * 4;
+    indices.push(last, last + 1, last + 2, last, last + 2, last + 3);
+
+    const indexed = new THREE.BufferGeometry();
+    indexed.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    indexed.setIndex(indices);
+    const geo = indexed.toNonIndexed();
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  function makeShadowTexture() {
+    const c = document.createElement("canvas");
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext("2d");
+    if (!ctx) return null;
+    const g = ctx.createRadialGradient(128, 128, 6, 128, 128, 126);
+    g.addColorStop(0, "rgba(34,30,24,0.5)");
+    g.addColorStop(0.5, "rgba(34,30,24,0.26)");
+    g.addColorStop(1, "rgba(34,30,24,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+    return new THREE.CanvasTexture(c);
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     Three.js: classical sculpture builder
+     ───────────────────────────────────────────────────────────── */
+  function buildStatue(THREE, renderer) {
+    const packed = window.ADHIKAAR_STATUE;
+    if (!packed || !packed.data) return null;
+
+    /* Decode the bundled scan geometry (positions + normals + Uint16 indices). */
+    let geo;
+    try {
+      const bin = window.atob(packed.data);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const vc = packed.vertexCount, ic = packed.indexCount;
+      const pos = new Float32Array(bytes.buffer, 0, vc * 3);
+      const nor = new Float32Array(bytes.buffer, vc * 12, vc * 3);
+      const idx = new Uint16Array(bytes.buffer, vc * 24, ic);
+      geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+      geo.setIndex(new THREE.BufferAttribute(idx, 1));
+      geo.computeBoundingSphere();
+    } catch (err) {
+      return null;
+    }
+
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
-    const baseCam = { x: 0.14, y: 0.3, z: 6.45 };
+    const baseCam = { x: 0.07, y: -0.06, z: 6.12 };
     camera.position.set(baseCam.x, baseCam.y, baseCam.z);
-    camera.lookAt(0.08, -0.24, 0);
+    camera.lookAt(0.02, -0.27, 0);
 
-    // Lights — soft studio setup with warm gold and cool teal accents.
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x86b0a2, 0.66));
-    const key = new THREE.DirectionalLight(0xfff1da, 1.28);
-    key.position.set(4, 6, 7);
+    /* Soft studio environment (generated locally) for marble sheen + metal reflections. */
+    if (renderer && THREE.PMREMGenerator) {
+      try {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0x77726a);
+        const panelGeo = new THREE.BoxGeometry(1, 1, 1);
+        const panel = (hex, intensity, x, y, z, sx, sy, sz) => {
+          const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(intensity) });
+          const m = new THREE.Mesh(panelGeo, mat);
+          m.position.set(x, y, z);
+          m.scale.set(sx, sy, sz);
+          envScene.add(m);
+        };
+        panel(0xfff2dd, 4.6, 4.5, 5.0, 6.0, 5.5, 5.5, 1.0);    // warm key softbox
+        panel(0xdbe8ff, 2.1, -6.5, 2.0, 4.5, 4.5, 5.0, 1.0);   // cool fill
+        panel(0xffecd2, 5.2, -3.5, 4.5, -6.0, 4.5, 4.5, 1.0);  // rim strip
+        panel(0xfff5e6, 2.4, 4.0, 2.0, -5.5, 3.0, 4.0, 1.0);   // second rim
+        panel(0xcfc6b6, 1.5, 0.0, -5.5, 1.0, 9.0, 1.0, 9.0);   // warm floor bounce
+        const envRT = pmrem.fromScene(envScene, 0.055);
+        scene.environment = envRT.texture;
+        pmrem.dispose();
+      } catch (err) { /* IBL is a progressive enhancement */ }
+    }
+
+    /* Direct lights for crisp sculptural modelling. */
+    scene.add(new THREE.HemisphereLight(0xfffbf2, 0x8f8678, 0.4));
+    const key = new THREE.DirectionalLight(0xfff3e2, 2.15);
+    key.position.set(3.4, 4.6, 5.4);
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0xbfe8dc, 0.46);
-    fill.position.set(-5, 2.5, 5);
+    const fill = new THREE.DirectionalLight(0xd6e2f4, 0.5);
+    fill.position.set(-4.6, 1.4, 3.6);
     scene.add(fill);
-    const rim = new THREE.DirectionalLight(0xffc86a, 1.05);
-    rim.position.set(-3.5, 4, -5);
+    const rim = new THREE.DirectionalLight(0xffe7c2, 1.6);
+    rim.position.set(-3.4, 3.2, -4.6);
     scene.add(rim);
-    const under = new THREE.PointLight(0xffdca0, 0.34, 9);
-    under.position.set(0.4, -1.1, 3.2);
-    scene.add(under);
+    const rimR = new THREE.DirectionalLight(0xffe1b0, 0.65);
+    rimR.position.set(4.2, 2.2, -4.0);
+    scene.add(rimR);
 
-    // Materials — patinated bronze body with gold details.
-    const patina = new THREE.MeshStandardMaterial({ color: 0x1c6653, roughness: 0.46, metalness: 0.4, side: THREE.DoubleSide });
-    const patinaDark = new THREE.MeshStandardMaterial({ color: 0x0f4235, roughness: 0.54, metalness: 0.36 });
-    const stone = new THREE.MeshStandardMaterial({ color: 0x0d2a23, roughness: 0.68, metalness: 0.18 });
-    const gold = new THREE.MeshStandardMaterial({ color: 0xd79a2c, roughness: 0.28, metalness: 0.88 });
-    const goldSoft = new THREE.MeshStandardMaterial({ color: 0xe6b54f, roughness: 0.36, metalness: 0.76, side: THREE.DoubleSide });
-    const amber = new THREE.MeshStandardMaterial({ color: 0xc27f18, roughness: 0.34, metalness: 0.7 });
+    /* Materials */
+    const marble = new THREE.MeshPhysicalMaterial({
+      color: 0xe9e3d8, roughness: 0.6, metalness: 0.0,
+      clearcoat: 0.22, clearcoatRoughness: 0.55, envMapIntensity: 0.55
+    });
+    const marbleBlade = new THREE.MeshPhysicalMaterial({
+      color: 0xece7dd, roughness: 0.34, metalness: 0.08,
+      clearcoat: 0.4, clearcoatRoughness: 0.3, envMapIntensity: 0.9
+    });
+    const stoneLight = new THREE.MeshStandardMaterial({ color: 0xbfb5a4, roughness: 0.82, metalness: 0.0, envMapIntensity: 0.35 });
+    const stoneMid = new THREE.MeshStandardMaterial({ color: 0xa39887, roughness: 0.86, metalness: 0.0, envMapIntensity: 0.3 });
+    const stoneDark = new THREE.MeshStandardMaterial({ color: 0x867c6d, roughness: 0.9, metalness: 0.0, envMapIntensity: 0.25 });
+    const brass = new THREE.MeshStandardMaterial({ color: 0xb68a48, roughness: 0.27, metalness: 0.95, envMapIntensity: 1.25 });
+    const brassDark = new THREE.MeshStandardMaterial({ color: 0x7d5c2e, roughness: 0.42, metalness: 0.88, envMapIntensity: 1.0 });
+    const brassSoft = new THREE.MeshStandardMaterial({ color: 0xc59c58, roughness: 0.32, metalness: 0.92, envMapIntensity: 1.2, side: THREE.DoubleSide });
+    const leather = new THREE.MeshStandardMaterial({ color: 0x5b4630, roughness: 0.78, metalness: 0.08, envMapIntensity: 0.5 });
 
+    /* Octagonal stone pedestal — grounded and fixed while the figure gently sways. */
+    const pedestal = new THREE.Group();
+    scene.add(pedestal);
+    const oct = Math.PI / 8;
+    function pedPart(rTop, rBottom, h, y, mat) {
+      const m = addMesh(pedestal, new THREE.CylinderGeometry(rTop, rBottom, h, 8), mat, 0, y, 0);
+      m.rotation.y = oct;
+      return m;
+    }
+    pedPart(0.79, 0.8, 0.085, -1.0, stoneLight);      // top slab
+    pedPart(0.7, 0.74, 0.065, -1.075, stoneMid);      // upper moulding
+    pedPart(0.66, 0.72, 0.24, -1.23, stoneDark);      // shaft
+    pedPart(0.73, 0.77, 0.045, -1.375, stoneMid);     // lower fillet
+    pedPart(0.8, 0.88, 0.12, -1.457, stoneLight);     // stepped base
+    pedPart(0.9, 0.92, 0.055, -1.535, stoneMid);      // plinth
+
+    /* Statue figure: scanned classical draped woman + sword + scales. */
     const statue = new THREE.Group();
-    statue.position.set(0.16, -0.04, 0);
-    statue.rotation.y = -0.1;
+    statue.position.set(0, 0, 0.06);
+    statue.rotation.y = 0.035;
     scene.add(statue);
 
-    function add(parent, geo, mat, x, y, z) {
-      const m = new THREE.Mesh(geo, mat);
-      m.position.set(x || 0, y || 0, z || 0);
-      parent.add(m);
-      return m;
+    const figure = new THREE.Mesh(geo, marble);
+    figure.frustumCulled = true;
+    statue.add(figure);
+
+    /* ── Sword held in her right hand (viewer's left), blade raised like the Old Bailey statue ── */
+    const sword = new THREE.Group();
+    // Pommel + collar
+    addMesh(sword, new THREE.SphereGeometry(0.038, 18, 14), brass, 0, -0.188, 0);
+    const pommelNeck = addMesh(sword, new THREE.CylinderGeometry(0.018, 0.026, 0.03, 14), brass, 0, -0.158, 0);
+    // Leather-wrapped grip with brass wire wraps
+    addMesh(sword, new THREE.CylinderGeometry(0.021, 0.024, 0.17, 16), leather, 0, -0.07, 0);
+    for (let i = 0; i < 6; i++) {
+      const wrap = addMesh(sword, new THREE.TorusGeometry(0.0235, 0.0042, 6, 20), brass, 0, -0.145 + i * 0.028, 0);
+      wrap.rotation.x = Math.PI / 2;
     }
+    // Crossguard: gently curved quillons with lobed terminals
+    const guard = addMesh(sword, new THREE.CylinderGeometry(0.021, 0.034, 0.34, 16), brass, 0, 0.058, 0);
+    guard.rotation.z = Math.PI / 2;
+    addMesh(sword, new THREE.SphereGeometry(0.043, 18, 14), brass, 0, 0.056, 0);
+    const guardL = addMesh(sword, new THREE.SphereGeometry(0.03, 16, 12), brass, -0.178, 0.058, 0);
+    const guardR = addMesh(sword, new THREE.SphereGeometry(0.03, 16, 12), brass, 0.178, 0.058, 0);
+    guardL.scale.set(1.15, 1.25, 0.85);
+    guardR.scale.set(1.15, 1.25, 0.85);
+    addMesh(sword, new THREE.BoxGeometry(0.12, 0.026, 0.062), brass, 0, 0.093, 0);
+    // Blade
+    const blade = new THREE.Mesh(makeBladeGeometry(0.93, 0.055, 0.018), marbleBlade);
+    blade.position.y = 0.104;
+    sword.add(blade);
+    pommelNeck.rotation.x = 0;
+    // Hilt sits in her lowered right hand; blade rises up and out to her right.
+    sword.position.set(-0.296, -0.044, 0.085);
+    sword.rotation.set(-0.025, 0.16, 0.4);
+    statue.add(sword);
 
-    function limbGeo(from, to, rFrom, rTo, mat, seg) {
-      const dir = new THREE.Vector3().subVectors(to, from);
-      const len = dir.length();
-      const geo = new THREE.CylinderGeometry(rTo, rFrom, len, seg || 14, 1, false);
-      const m = new THREE.Mesh(geo, mat);
-      m.position.copy(from).addScaledVector(dir, 0.5);
-      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
-      return m;
-    }
-
-    const UP = new THREE.Vector3(0, 1, 0);
-
-    /* Pedestal */
-    const pedestal = new THREE.Group();
-    statue.add(pedestal);
-    add(pedestal, new THREE.CylinderGeometry(0.96, 1.06, 0.14, 56), stone, 0, -1.48, 0);
-    add(pedestal, new THREE.CylinderGeometry(0.87, 0.95, 0.12, 56), patinaDark, 0, -1.34, 0);
-    add(pedestal, new THREE.CylinderGeometry(0.79, 0.86, 0.28, 56), stone, 0, -1.12, 0);
-    const trim = add(pedestal, new THREE.TorusGeometry(0.8, 0.022, 10, 72), gold, 0, -0.975, 0);
-    trim.rotation.x = Math.PI / 2;
-    const trim2 = add(pedestal, new THREE.TorusGeometry(0.885, 0.014, 8, 64), gold, 0, -1.275, 0);
-    trim2.rotation.x = Math.PI / 2;
-
-    /* Robe — flowing lathe silhouette */
-    const robeProfile = [
-      [0.0, -0.99], [0.62, -0.99], [0.66, -0.94], [0.62, -0.82],
-      [0.57, -0.62], [0.52, -0.4], [0.46, -0.16], [0.39, 0.08],
-      [0.33, 0.26], [0.31, 0.38], [0.35, 0.45], [0.32, 0.51], [0.0, 0.51]
-    ].map(p => new THREE.Vector2(p[0], p[1]));
-    const robe = add(statue, new THREE.LatheGeometry(robeProfile, 48), patina, 0, 0, 0);
-    robe.rotation.y = Math.PI / 48;
-
-    // Drapery accents — sculpted vertical folds down the front of the skirt.
-    const foldMat = new THREE.MeshStandardMaterial({ color: 0x154b3c, roughness: 0.5, metalness: 0.34 });
-    [-54, -36, -18, 0, 18, 36, 54].forEach(deg => {
-      const a = deg * Math.PI / 180;
-      const upper = new THREE.Vector3(Math.sin(a) * 0.47, -0.17, Math.cos(a) * 0.47);
-      const lower = new THREE.Vector3(Math.sin(a) * 0.65, -0.92, Math.cos(a) * 0.65);
-      statue.add(limbGeo(upper, lower, 0.016, 0.028, foldMat, 8));
-    });
-
-    // Gold hem + belt + pendant
-    const hem = add(statue, new THREE.TorusGeometry(0.64, 0.02, 10, 72), gold, 0, -0.9, 0);
-    hem.rotation.x = Math.PI / 2;
-    const belt = add(statue, new THREE.TorusGeometry(0.385, 0.032, 10, 56), gold, 0, 0.1, 0);
-    belt.rotation.x = Math.PI / 2;
-    add(statue, new THREE.SphereGeometry(0.05, 16, 12), amber, 0, 0.01, 0.43);
-    const chain = add(statue, new THREE.TorusGeometry(0.09, 0.012, 8, 24, Math.PI), gold, 0, 0.08, 0.42);
-    chain.rotation.x = Math.PI;
-
-    /* Torso, shoulders, neck and head */
-    const chest = add(statue, new THREE.SphereGeometry(0.3, 28, 20), patina, 0, 0.49, 0);
-    chest.scale.set(1.34, 0.95, 0.86);
-    add(statue, new THREE.CylinderGeometry(0.075, 0.095, 0.17, 18), patinaDark, 0, 0.66, 0);
-
-    const headGroup = new THREE.Group();
-    headGroup.position.set(0, 0.83, 0.01);
-    statue.add(headGroup);
-    const head = add(headGroup, new THREE.SphereGeometry(0.185, 28, 22), patina, 0, 0, 0);
-    head.scale.set(1, 1.08, 0.95);
-    // Hair bun and simple hair cap at the back
-    add(headGroup, new THREE.SphereGeometry(0.115, 18, 14), patinaDark, 0, 0.08, -0.15);
-    const hair = add(headGroup, new THREE.SphereGeometry(0.192, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.55), patinaDark, 0, 0.015, -0.025);
-    hair.rotation.x = -0.42;
-    // Blindfold — the law is blind
-    const blindfold = add(headGroup, new THREE.TorusGeometry(0.181, 0.037, 12, 44), gold, 0, 0.012, 0.012);
-    blindfold.rotation.x = Math.PI / 2;
-    blindfold.rotation.y = 0.02;
-    blindfold.rotation.z = -0.06;
-    // Ribbon tails flowing behind the head
-    const tailMat = gold;
-    const tail1 = limbGeo(new THREE.Vector3(0.15, 0.0, -0.1), new THREE.Vector3(0.27, -0.22, -0.24), 0.022, 0.012, tailMat, 8);
-    const tail2 = limbGeo(new THREE.Vector3(0.14, 0.0, -0.12), new THREE.Vector3(0.2, -0.3, -0.3), 0.02, 0.01, tailMat, 8);
-    headGroup.add(tail1, tail2);
-
-    /* Arms — statue's right (viewer's left) holds the scales, left holds the sword */
-    const shoulderR = new THREE.Vector3(-0.37, 0.49, 0.02);
-    const elbowR = new THREE.Vector3(-0.66, 0.22, 0.1);
-    const handR = new THREE.Vector3(-0.86, 0.42, 0.2);
-    statue.add(limbGeo(shoulderR, elbowR, 0.088, 0.072, patina));
-    add(statue, new THREE.SphereGeometry(0.078, 16, 12), patina, elbowR.x, elbowR.y, elbowR.z);
-    statue.add(limbGeo(elbowR, handR, 0.072, 0.052, patina));
-    add(statue, new THREE.SphereGeometry(0.066, 16, 12), patina, handR.x, handR.y, handR.z);
-    const bangleR = add(statue, new THREE.TorusGeometry(0.064, 0.018, 8, 28), gold, handR.x - 0.035, handR.y - 0.055, handR.z - 0.015);
-    bangleR.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(handR.x - elbowR.x, handR.y - elbowR.y, handR.z - elbowR.z).normalize());
-
-    const shoulderL = new THREE.Vector3(0.37, 0.49, 0.02);
-    const elbowL = new THREE.Vector3(0.56, 0.26, 0.13);
-    const handL = new THREE.Vector3(0.67, 0.08, 0.2);
-    statue.add(limbGeo(shoulderL, elbowL, 0.088, 0.072, patina));
-    add(statue, new THREE.SphereGeometry(0.078, 16, 12), patina, elbowL.x, elbowL.y, elbowL.z);
-    statue.add(limbGeo(elbowL, handL, 0.072, 0.052, patina));
-    add(statue, new THREE.SphereGeometry(0.066, 16, 12), patina, handL.x, handL.y, handL.z);
-
-    // Shoulder caps
-    add(statue, new THREE.SphereGeometry(0.105, 16, 12), patina, shoulderR.x, shoulderR.y, shoulderR.z);
-    add(statue, new THREE.SphereGeometry(0.105, 16, 12), patina, shoulderL.x, shoulderL.y, shoulderL.z);
-
-    /* Scales of justice (hanging from statue's right hand) */
-    const scales = new THREE.Group();
-    scales.position.copy(handR);
-    statue.add(scales);
-    add(scales, new THREE.CylinderGeometry(0.011, 0.011, 0.13, 8), gold, 0, -0.07, 0);
-    const beamGroup = new THREE.Group();
-    beamGroup.position.set(0, -0.155, 0);
-    beamGroup.rotation.z = 0.05;
-    scales.add(beamGroup);
-
-    const beam = add(beamGroup, new THREE.CylinderGeometry(0.017, 0.017, 0.78, 10), gold, 0, 0, 0);
-    beam.rotation.z = Math.PI / 2;
-    add(beamGroup, new THREE.SphereGeometry(0.04, 14, 12), amber, 0, 0, 0);
-    add(beamGroup, new THREE.SphereGeometry(0.032, 12, 10), gold, -0.39, 0, 0);
-    add(beamGroup, new THREE.SphereGeometry(0.032, 12, 10), gold, 0.39, 0, 0);
-
+    /* ── Balance scales suspended from her raised left hand (viewer's right) ── */
     function makePan(side) {
       const pan = new THREE.Group();
-      pan.position.set(side * 0.39, 0, 0);
-      beamGroup.add(pan);
-      const drop = 0.39;
-      const rimR = 0.16;
-      [[rimR, 0], [-rimR / 2, rimR * 0.866], [-rimR / 2, -rimR * 0.866]].forEach(([x, z]) => {
-        pan.add(limbGeo(new THREE.Vector3(0, 0, 0), new THREE.Vector3(x, -drop, z), 0.0055, 0.0055, gold, 6));
+      pan.position.set(side * 0.26, 0, 0);
+      const drop = 0.235;
+      const rimR = 0.084;
+      addMesh(pan, new THREE.SphereGeometry(0.013, 12, 10), brass, 0, 0, 0);
+      // Three slender suspension chains per pan
+      [0, 120, 240].forEach(deg => {
+        const a = deg * Math.PI / 180;
+        limb(
+          pan,
+          new THREE.Vector3(0, -0.006, 0),
+          new THREE.Vector3(Math.cos(a) * rimR, -drop + 0.01, Math.sin(a) * rimR),
+          0.0042, 0.0034, brass, 6
+        );
       });
-      const bowl = add(pan, new THREE.SphereGeometry(rimR, 26, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), goldSoft, 0, -drop, 0);
-      bowl.scale.y = 0.82;
-      const rim = add(pan, new THREE.TorusGeometry(rimR, 0.012, 8, 36), gold, 0, -drop, 0);
-      rim.rotation.x = Math.PI / 2;
+      // Hand-spun shallow bowl
+      const profile = [
+        new THREE.Vector2(0.0, -drop - 0.03),
+        new THREE.Vector2(0.022, -drop - 0.027),
+        new THREE.Vector2(0.046, -drop - 0.018),
+        new THREE.Vector2(0.064, -drop - 0.006),
+        new THREE.Vector2(0.076, -drop + 0.006),
+        new THREE.Vector2(0.084, -drop + 0.012),
+        new THREE.Vector2(0.08, -drop + 0.014)
+      ];
+      const bowl = new THREE.Mesh(new THREE.LatheGeometry(profile, 40), brassSoft);
+      pan.add(bowl);
+      const rimRing = addMesh(pan, new THREE.TorusGeometry(rimR, 0.0085, 8, 40), brass, 0, -drop + 0.01, 0);
+      rimRing.rotation.x = Math.PI / 2;
+      const foot = addMesh(pan, new THREE.SphereGeometry(0.018, 12, 8), brass, 0, -drop - 0.032, 0);
+      foot.scale.y = 0.5;
       return pan;
     }
+
+    const scales = new THREE.Group();
+    scales.position.set(0.287, 0.558, 0.404);
+    statue.add(scales);
+
+    // Top finial held between her fingers, with a swept swan-neck bracket to the fulcrum.
+    addMesh(scales, new THREE.SphereGeometry(0.024, 16, 12), brass, 0, 0.032, 0);
+    addMesh(scales, new THREE.CylinderGeometry(0.011, 0.008, 0.05, 12), brass, 0, 0.005, 0);
+    const neckCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, -0.01, 0),
+      new THREE.Vector3(0.035, -0.055, 0),
+      new THREE.Vector3(0.095, -0.086, 0),
+      new THREE.Vector3(0.155, -0.11, 0)
+    ]);
+    scales.add(new THREE.Mesh(new THREE.TubeGeometry(neckCurve, 24, 0.0085, 8, false), brass));
+    const fulcrum = new THREE.Vector3(0.155, -0.135, 0);
+    addMesh(scales, new THREE.SphereGeometry(0.034, 16, 12), brass, fulcrum.x, fulcrum.y + 0.022, 0);
+    addMesh(scales, new THREE.CylinderGeometry(0.012, 0.016, 0.04, 12), brass, fulcrum.x, fulcrum.y + 0.005, 0);
+
+    const beamGroup = new THREE.Group();
+    beamGroup.position.copy(fulcrum);
+    beamGroup.rotation.y = 0.26;   // slight turn so both pans read clearly beside the figure
+    beamGroup.rotation.z = -0.02;
+    scales.add(beamGroup);
+
+    const beamArm = addMesh(beamGroup, new THREE.CylinderGeometry(0.013, 0.016, 0.58, 14), brass, 0, 0, 0);
+    beamArm.rotation.z = Math.PI / 2;
+    addMesh(beamGroup, new THREE.SphereGeometry(0.043, 18, 14), brass, 0, 0, 0);
+    const beamCenter = addMesh(beamGroup, new THREE.SphereGeometry(0.028, 14, 10), brassDark, 0, 0, 0);
+    beamCenter.scale.set(1, 0.7, 1);
+    [-0.29, 0.29].forEach(x => {
+      addMesh(beamGroup, new THREE.SphereGeometry(0.024, 14, 10), brass, x, 0, 0);
+      const cap = addMesh(beamGroup, new THREE.SphereGeometry(0.034, 14, 10), brass, x + Math.sign(x) * 0.012, 0, 0);
+      cap.scale.x = 0.55;
+    });
     const leftPan = makePan(-1);
     const rightPan = makePan(1);
+    beamGroup.add(leftPan);
+    beamGroup.add(rightPan);
 
-    /* Sword (held pointing down by statue's left hand) */
-    const sword = new THREE.Group();
-    sword.position.copy(handL);
-    sword.rotation.z = -0.045;
-    sword.rotation.x = 0.05;
-    statue.add(sword);
-    add(sword, new THREE.SphereGeometry(0.045, 14, 10), gold, 0, 0.21, 0);
-    add(sword, new THREE.CylinderGeometry(0.025, 0.028, 0.22, 12), patinaDark, 0, 0.08, 0);
-    add(sword, new THREE.BoxGeometry(0.28, 0.045, 0.075), gold, 0, -0.075, 0);
-    add(sword, new THREE.SphereGeometry(0.036, 12, 10), amber, -0.145, -0.075, 0);
-    add(sword, new THREE.SphereGeometry(0.036, 12, 10), amber, 0.145, -0.075, 0);
-    const blade = add(sword, new THREE.CylinderGeometry(0.052, 0.007, 0.86, 4, 1), goldSoft, 0, -0.56, 0);
-    blade.rotation.y = Math.PI / 4;
-    blade.scale.z = 0.42;
+    /* Soft contact shadow under the pedestal */
+    const shadowTex = makeShadowTexture();
+    if (shadowTex) {
+      const shadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.1, 2.3),
+        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.8 })
+      );
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.set(-0.02, -1.565, 0.03);
+      scene.add(shadow);
+    }
 
-    /* Gold dust motes floating around the statue */
-    const dustCount = 42;
+    /* Fine warm dust motes drifting around the sculpture */
+    const dustCount = 32;
     const dustPositions = [];
-    let seed = 7;
+    let seed = 11;
     function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
     for (let i = 0; i < dustCount; i++) {
       const angle = rand() * Math.PI * 2;
-      const radius = 0.85 + rand() * 0.75;
+      const radius = 0.95 + rand() * 0.65;
       dustPositions.push(new THREE.Vector3(
-        Math.cos(angle) * radius,
-        -1.25 + rand() * 2.5,
-        Math.sin(angle) * radius * 0.65
+        Math.cos(angle) * radius + 0.05,
+        -1.32 + rand() * 2.45,
+        Math.sin(angle) * radius * 0.45
       ));
     }
     const dustGeo = new THREE.BufferGeometry().setFromPoints(dustPositions);
-    const dustMat = new THREE.PointsMaterial({ color: 0xe7a62a, size: 0.034, transparent: true, opacity: 0.75, depthWrite: false, sizeAttenuation: true });
+    const dustMat = new THREE.PointsMaterial({ color: 0xd9ae62, size: 0.026, transparent: true, opacity: 0.55, depthWrite: false, sizeAttenuation: true });
     const dust = new THREE.Points(dustGeo, dustMat);
     scene.add(dust);
 
-    return { scene, camera, statue, beamGroup, leftPan, rightPan, headGroup, dust, baseCam };
+    return { scene, camera, statue, beamGroup, leftPan, rightPan, dust, baseCam };
   }
 
   /* ─────────────────────────────────────────────────────────────
@@ -301,10 +417,22 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.0;
 
-    const rig = buildStatue(THREE);
-    const { scene, camera, statue, beamGroup, leftPan, rightPan, headGroup, dust, baseCam } = rig;
+    let rig = null;
+    try {
+      rig = buildStatue(THREE, renderer);
+    } catch (err) {
+      rig = null;
+    }
+    if (!rig) {
+      stage.classList.add("no-webgl");
+      window.AdhikaarHero = { gsap: !!gsap, three: true, webgl: false };
+      try { renderer.dispose(); } catch (e) {}
+      return;
+    }
+    const { scene, camera, statue, beamGroup, leftPan, rightPan, dust, baseCam } = rig;
+    const baseStatueY = statue.position.y;
 
     function render() {
       renderer.render(scene, camera);
@@ -360,13 +488,12 @@
       });
 
       // Idle "living sculpture" motion, driven by GSAP.
-      gsap.to(statue.rotation, { y: 0.12, duration: 7.5, ease: "sine.inOut", yoyo: true, repeat: -1 });
-      gsap.to(statue.position, { y: 0.025, duration: 3.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
-      gsap.to(beamGroup.rotation, { z: 0.105, duration: 2.5, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 0.5 });
-      gsap.to(leftPan.rotation, { z: 0.075, duration: 2.85, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 0.2 });
-      gsap.to(rightPan.rotation, { z: -0.075, duration: 2.85, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 0.2 });
-      gsap.to(headGroup.rotation, { z: 0.035, duration: 4.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
-      gsap.to(dust.rotation, { y: Math.PI * 2, duration: 48, ease: "none", repeat: -1 });
+      gsap.to(statue.rotation, { y: -0.035, duration: 8.5, ease: "sine.inOut", yoyo: true, repeat: -1 });
+      gsap.to(statue.position, { y: baseStatueY + 0.008, duration: 4.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+      gsap.to(beamGroup.rotation, { z: 0.048, duration: 2.9, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 0.45 });
+      gsap.to(leftPan.rotation, { z: -0.058, duration: 2.9, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 0.45 });
+      gsap.to(rightPan.rotation, { z: -0.026, duration: 3.15, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 0.45 });
+      gsap.to(dust.rotation, { y: Math.PI * 2, duration: 54, ease: "none", repeat: -1 });
       gsap.from(canvas, { y: 16, duration: 0.9, ease: "power2.out", clearProps: "transform", delay: 0.2 });
 
       // Gentle camera parallax following the pointer.
@@ -375,8 +502,8 @@
       window.addEventListener("pointermove", e => {
         const nx = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth - 0.5) * 2));
         const ny = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight - 0.5) * 2));
-        camX(baseCam.x + nx * 0.42);
-        camY(baseCam.y - ny * 0.2);
+        camX(baseCam.x + nx * 0.34);
+        camY(baseCam.y - ny * 0.16);
       }, { passive: true });
       document.addEventListener("pointerleave", () => {
         camX(baseCam.x);
