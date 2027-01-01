@@ -68,7 +68,7 @@
   /* ─────────────────────────────────────────────────────────────
      Geometry helpers
      ───────────────────────────────────────────────────────────── */
-  const UP = new THREE.Vector3 ? new THREE.Vector3(0, 1, 0) : null;
+  const UP = THREE ? new THREE.Vector3(0, 1, 0) : null;
 
   function addMesh(parent, geo, mat, x, y, z) {
     const m = new THREE.Mesh(geo, mat);
@@ -156,11 +156,21 @@
       const vc = packed.vertexCount, ic = packed.indexCount;
       const pos = new Float32Array(bytes.buffer, 0, vc * 3);
       const nor = new Float32Array(bytes.buffer, vc * 12, vc * 3);
-      const idx = new Uint16Array(bytes.buffer, vc * 24, ic);
+      const rawIdx = new Uint16Array(bytes.buffer, vc * 24, ic);
+      // Trim the scan's own square plinth (everything below the figure's feet) so she
+      // stands directly on the stone pedestal built below.
+      const trimmed = [];
+      const cutoff = -0.751;
+      for (let i = 0; i < ic; i += 3) {
+        const a = rawIdx[i], b = rawIdx[i + 1], c = rawIdx[i + 2];
+        if (pos[a * 3 + 1] < cutoff || pos[b * 3 + 1] < cutoff || pos[c * 3 + 1] < cutoff) continue;
+        trimmed.push(a, b, c);
+      }
+      if (!trimmed.length) return null;
       geo = new THREE.BufferGeometry();
       geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
       geo.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
-      geo.setIndex(new THREE.BufferAttribute(idx, 1));
+      geo.setIndex(trimmed);
       geo.computeBoundingSphere();
     } catch (err) {
       return null;
@@ -168,16 +178,16 @@
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
-    const baseCam = { x: 0.07, y: -0.06, z: 6.12 };
+    const baseCam = { x: 0.08, y: 0.0, z: 5.42 };
     camera.position.set(baseCam.x, baseCam.y, baseCam.z);
-    camera.lookAt(0.02, -0.27, 0);
+    camera.lookAt(0.04, -0.17, 0);
 
     /* Soft studio environment (generated locally) for marble sheen + metal reflections. */
     if (renderer && THREE.PMREMGenerator) {
       try {
         const pmrem = new THREE.PMREMGenerator(renderer);
         const envScene = new THREE.Scene();
-        envScene.background = new THREE.Color(0x77726a);
+        envScene.background = new THREE.Color(0x45413c);
         const panelGeo = new THREE.BoxGeometry(1, 1, 1);
         const panel = (hex, intensity, x, y, z, sx, sy, sz) => {
           const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(intensity) });
@@ -186,45 +196,55 @@
           m.scale.set(sx, sy, sz);
           envScene.add(m);
         };
-        panel(0xfff2dd, 4.6, 4.5, 5.0, 6.0, 5.5, 5.5, 1.0);    // warm key softbox
-        panel(0xdbe8ff, 2.1, -6.5, 2.0, 4.5, 4.5, 5.0, 1.0);   // cool fill
-        panel(0xffecd2, 5.2, -3.5, 4.5, -6.0, 4.5, 4.5, 1.0);  // rim strip
+        panel(0xfff2dd, 5.0, 4.5, 5.0, 6.0, 5.2, 5.2, 1.0);    // warm key softbox
+        panel(0xdbe8ff, 2.0, -6.5, 2.0, 4.5, 4.2, 5.0, 1.0);   // cool fill
+        panel(0xffecd2, 5.6, -3.5, 4.5, -6.0, 4.5, 4.5, 1.0);  // rim strip
         panel(0xfff5e6, 2.4, 4.0, 2.0, -5.5, 3.0, 4.0, 1.0);   // second rim
-        panel(0xcfc6b6, 1.5, 0.0, -5.5, 1.0, 9.0, 1.0, 9.0);   // warm floor bounce
-        const envRT = pmrem.fromScene(envScene, 0.055);
+        panel(0xcfc6b6, 1.0, 0.0, -5.5, 1.0, 9.0, 1.0, 9.0);   // warm floor bounce
+        const envRT = pmrem.fromScene(envScene, 0.035);
         scene.environment = envRT.texture;
         pmrem.dispose();
       } catch (err) { /* IBL is a progressive enhancement */ }
     }
 
     /* Direct lights for crisp sculptural modelling. */
-    scene.add(new THREE.HemisphereLight(0xfffbf2, 0x8f8678, 0.4));
-    const key = new THREE.DirectionalLight(0xfff3e2, 2.15);
-    key.position.set(3.4, 4.6, 5.4);
+    scene.add(new THREE.HemisphereLight(0xfffbf2, 0x655e55, 0.18));
+    const key = new THREE.DirectionalLight(0xfff0da, 1.9);
+    key.position.set(4.0, 4.2, 3.8);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.near = 1;
+    key.shadow.camera.far = 18;
+    key.shadow.camera.left = -2.0;
+    key.shadow.camera.right = 2.0;
+    key.shadow.camera.top = 2.2;
+    key.shadow.camera.bottom = -2.2;
+    key.shadow.bias = -0.0007;
+    if ("normalBias" in key.shadow) key.shadow.normalBias = 0.02;
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0xd6e2f4, 0.5);
+    const fill = new THREE.DirectionalLight(0xd6e2f4, 0.18);
     fill.position.set(-4.6, 1.4, 3.6);
     scene.add(fill);
-    const rim = new THREE.DirectionalLight(0xffe7c2, 1.6);
+    const rim = new THREE.DirectionalLight(0xffe7c2, 1.35);
     rim.position.set(-3.4, 3.2, -4.6);
     scene.add(rim);
-    const rimR = new THREE.DirectionalLight(0xffe1b0, 0.65);
+    const rimR = new THREE.DirectionalLight(0xffe1b0, 0.4);
     rimR.position.set(4.2, 2.2, -4.0);
     scene.add(rimR);
 
     /* Materials */
     const marble = new THREE.MeshPhysicalMaterial({
-      color: 0xe9e3d8, roughness: 0.6, metalness: 0.0,
-      clearcoat: 0.22, clearcoatRoughness: 0.55, envMapIntensity: 0.55
+      color: 0xe7dfd2, roughness: 0.64, metalness: 0.0,
+      clearcoat: 0.14, clearcoatRoughness: 0.55, envMapIntensity: 0.24
     });
     const marbleBlade = new THREE.MeshPhysicalMaterial({
-      color: 0xece7dd, roughness: 0.34, metalness: 0.08,
-      clearcoat: 0.4, clearcoatRoughness: 0.3, envMapIntensity: 0.9
+      color: 0xdcd4c6, roughness: 0.34, metalness: 0.12,
+      clearcoat: 0.42, clearcoatRoughness: 0.28, envMapIntensity: 0.7
     });
-    const stoneLight = new THREE.MeshStandardMaterial({ color: 0xbfb5a4, roughness: 0.82, metalness: 0.0, envMapIntensity: 0.35 });
-    const stoneMid = new THREE.MeshStandardMaterial({ color: 0xa39887, roughness: 0.86, metalness: 0.0, envMapIntensity: 0.3 });
-    const stoneDark = new THREE.MeshStandardMaterial({ color: 0x867c6d, roughness: 0.9, metalness: 0.0, envMapIntensity: 0.25 });
-    const brass = new THREE.MeshStandardMaterial({ color: 0xb68a48, roughness: 0.27, metalness: 0.95, envMapIntensity: 1.25 });
+    const stoneLight = new THREE.MeshStandardMaterial({ color: 0x8e8474, roughness: 0.84, metalness: 0.0, envMapIntensity: 0.24 });
+    const stoneMid = new THREE.MeshStandardMaterial({ color: 0x756c60, roughness: 0.88, metalness: 0.0, envMapIntensity: 0.2 });
+    const stoneDark = new THREE.MeshStandardMaterial({ color: 0x5d564d, roughness: 0.92, metalness: 0.0, envMapIntensity: 0.18 });
+    const brass = new THREE.MeshStandardMaterial({ color: 0xb68a48, roughness: 0.27, metalness: 0.95, envMapIntensity: 1.15 });
     const brassDark = new THREE.MeshStandardMaterial({ color: 0x7d5c2e, roughness: 0.42, metalness: 0.88, envMapIntensity: 1.0 });
     const brassSoft = new THREE.MeshStandardMaterial({ color: 0xc59c58, roughness: 0.32, metalness: 0.92, envMapIntensity: 1.2, side: THREE.DoubleSide });
     const leather = new THREE.MeshStandardMaterial({ color: 0x5b4630, roughness: 0.78, metalness: 0.08, envMapIntensity: 0.5 });
@@ -238,12 +258,12 @@
       m.rotation.y = oct;
       return m;
     }
-    pedPart(0.79, 0.8, 0.085, -1.0, stoneLight);      // top slab
-    pedPart(0.7, 0.74, 0.065, -1.075, stoneMid);      // upper moulding
-    pedPart(0.66, 0.72, 0.24, -1.23, stoneDark);      // shaft
-    pedPart(0.73, 0.77, 0.045, -1.375, stoneMid);     // lower fillet
-    pedPart(0.8, 0.88, 0.12, -1.457, stoneLight);     // stepped base
-    pedPart(0.9, 0.92, 0.055, -1.535, stoneMid);      // plinth
+    pedPart(0.52, 0.535, 0.08, -0.792, stoneLight);    // top slab — statue's feet rest at its surface
+    pedPart(0.455, 0.48, 0.055, -0.86, stoneMid);     // upper moulding
+    pedPart(0.425, 0.47, 0.22, -0.997, stoneDark);    // shaft
+    pedPart(0.475, 0.505, 0.04, -1.127, stoneMid);    // lower fillet
+    pedPart(0.54, 0.6, 0.1, -1.197, stoneLight);      // stepped base
+    pedPart(0.61, 0.63, 0.05, -1.272, stoneMid);      // plinth
 
     /* Statue figure: scanned classical draped woman + sword + scales. */
     const statue = new THREE.Group();
@@ -259,7 +279,7 @@
     const sword = new THREE.Group();
     // Pommel + collar
     addMesh(sword, new THREE.SphereGeometry(0.038, 18, 14), brass, 0, -0.188, 0);
-    const pommelNeck = addMesh(sword, new THREE.CylinderGeometry(0.018, 0.026, 0.03, 14), brass, 0, -0.158, 0);
+    addMesh(sword, new THREE.CylinderGeometry(0.018, 0.026, 0.03, 14), brass, 0, -0.158, 0);
     // Leather-wrapped grip with brass wire wraps
     addMesh(sword, new THREE.CylinderGeometry(0.021, 0.024, 0.17, 16), leather, 0, -0.07, 0);
     for (let i = 0; i < 6; i++) {
@@ -279,7 +299,6 @@
     const blade = new THREE.Mesh(makeBladeGeometry(0.93, 0.055, 0.018), marbleBlade);
     blade.position.y = 0.104;
     sword.add(blade);
-    pommelNeck.rotation.x = 0;
     // Hilt sits in her lowered right hand; blade rises up and out to her right.
     sword.position.set(-0.296, -0.044, 0.085);
     sword.rotation.set(-0.025, 0.16, 0.4);
@@ -289,8 +308,8 @@
     function makePan(side) {
       const pan = new THREE.Group();
       pan.position.set(side * 0.26, 0, 0);
-      const drop = 0.235;
-      const rimR = 0.084;
+      const drop = 0.25;
+      const rimR = 0.094;
       addMesh(pan, new THREE.SphereGeometry(0.013, 12, 10), brass, 0, 0, 0);
       // Three slender suspension chains per pan
       [0, 120, 240].forEach(deg => {
@@ -304,13 +323,14 @@
       });
       // Hand-spun shallow bowl
       const profile = [
-        new THREE.Vector2(0.0, -drop - 0.03),
-        new THREE.Vector2(0.022, -drop - 0.027),
-        new THREE.Vector2(0.046, -drop - 0.018),
-        new THREE.Vector2(0.064, -drop - 0.006),
-        new THREE.Vector2(0.076, -drop + 0.006),
-        new THREE.Vector2(0.084, -drop + 0.012),
-        new THREE.Vector2(0.08, -drop + 0.014)
+        new THREE.Vector2(0.0, -drop - 0.036),
+        new THREE.Vector2(0.034, -drop - 0.035),
+        new THREE.Vector2(0.057, -drop - 0.028),
+        new THREE.Vector2(0.074, -drop - 0.017),
+        new THREE.Vector2(0.086, -drop - 0.004),
+        new THREE.Vector2(0.093, -drop + 0.007),
+        new THREE.Vector2(0.094, -drop + 0.013),
+        new THREE.Vector2(0.09, -drop + 0.014)
       ];
       const bowl = new THREE.Mesh(new THREE.LatheGeometry(profile, 40), brassSoft);
       pan.add(bowl);
@@ -364,13 +384,23 @@
     const shadowTex = makeShadowTexture();
     if (shadowTex) {
       const shadow = new THREE.Mesh(
-        new THREE.PlaneGeometry(3.1, 2.3),
-        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.8 })
+        new THREE.PlaneGeometry(2.5, 1.9),
+        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.85 })
       );
       shadow.rotation.x = -Math.PI / 2;
-      shadow.position.set(-0.02, -1.565, 0.03);
+      shadow.position.set(-0.01, -1.3, 0.03);
       scene.add(shadow);
     }
+
+    /* Self-shadowing folds; the delicate sword and scales do not cast shadows onto the marble. */
+    figure.castShadow = true;
+    figure.receiveShadow = true;
+    pedestal.traverse(obj => {
+      if (obj.isMesh) obj.receiveShadow = true;
+    });
+    statue.traverse(obj => {
+      if (obj.isMesh) obj.receiveShadow = true;
+    });
 
     /* Fine warm dust motes drifting around the sculpture */
     const dustCount = 32;
@@ -417,7 +447,9 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.0;
+    renderer.toneMappingExposure = 0.97;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     let rig = null;
     try {

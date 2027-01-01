@@ -1,4 +1,7 @@
-/* Extracted from CC0 "Greek Goddess Marble Statue" (mint.gg) — geometry only. */
+/* Classical statue scan geometry, bundled for fully offline Three.js rendering.
+   Source: "Greek Goddess Marble Statue" by Mint (https://mint.gg/free-3d-models/greek-goddess-marble-statue),
+   released under CC0 1.0. Geometry only: 15,525 vertices (positions + normals) and Uint16 triangle indices,
+   stored as one base64 payload. js/hero.js trims the scan's own plinth before adding sword, scales and pedestal. */
 (function () {
   window.ADHIKAAR_STATUE = {
     vertexCount: 15525,

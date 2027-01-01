@@ -204,10 +204,10 @@ section[id], #searchBox, footer[id] { scroll-margin-top: 92px; }
   display: grid; place-items: center; isolation: isolate;
 }
 .hero-stage::before {
-  content: ""; position: absolute; inset: 9% 9% 7%;
+  content: ""; position: absolute; inset: 8%;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 50% 44%, rgba(255, 255, 255, .94) 0 34%, rgba(226, 240, 234, .68) 52%, rgba(226, 240, 234, 0) 72%);
+    radial-gradient(circle at 50% 46%, rgba(193, 218, 208, .96) 0 30%, rgba(210, 229, 221, .8) 48%, rgba(226, 240, 234, 0) 72%);
   z-index: -2;
 }
 .stage-glow {
@@ -250,9 +250,9 @@ section[id], #searchBox, footer[id] { scroll-margin-top: 92px; }
   font-size: 17px; color: var(--brand); width: 27px; height: 27px;
   display: grid; place-items: center; border-radius: 9px; background: var(--brand-soft);
 }
-.fc1 { top: 9%; left: 0; }
-.fc2 { top: 45%; right: -2%; }
-.fc3 { bottom: 5%; left: 3%; }
+.fc1 { top: 2%; right: 0; }
+.fc2 { top: 54%; right: -1%; }
+.fc3 { bottom: 3%; left: 0; }
 .statue-caption {
   margin: 2px 0 0; display: inline-flex; align-items: center; gap: 8px;
   color: var(--muted); font-size: 11px; font-weight: 700;
@@ -648,7 +648,7 @@ footer { border-top: 1px solid var(--line); padding: 25px 0 35px; color: var(--m
   .hero-stage { width: min(100%, 340px); }
   .float-card { padding: 8px 10px; font-size: 10.5px; gap: 7px; border-radius: 13px; }
   .float-card strong { width: 23px; height: 23px; font-size: 14px; border-radius: 8px; }
-  .fc1 { top: 7%; left: 0; }
+  .fc1 { top: 4%; left: auto; right: 0; }
   .fc2 { top: 43%; right: 0; }
   .fc3 { bottom: 4%; left: 2%; }
   .statue-caption { font-size: 10px; margin-top: 0; letter-spacing: .08em; }
