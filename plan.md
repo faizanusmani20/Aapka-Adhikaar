@@ -21,7 +21,7 @@ Turn Adhikaar from a single static demo page into a **fully offline, installable
 
 - **No external requests**: remove Google Fonts CDN, use an offline system font stack; all assets — including the local GSAP and Three.js bundles — are stored in `vendor/`.
 - **Scripts are classic (non-module) IIFEs** so they load over `file://` without CORS errors.
-- **PWA layer**: `manifest.webmanifest`, `icons/`, and `sw.js` (cache-first, versioned cache `adhikaar-v3`, navigation fallback). The service worker registers only on `http(s)`/`localhost`; `file://` still works fully offline without it.
+- **PWA layer**: `manifest.webmanifest`, `icons/`, and `sw.js` (cache-first, versioned cache `adhikaar-v4`, navigation fallback). The service worker registers only on `http(s)`/`localhost`; `file://` still works fully offline without it.
 - **Storage**: `localStorage` with safe try/catch wrappers for saved cases and generator drafts. Works on `file://` in modern browsers; degrades gracefully if blocked.
 - **Install button** appears only when the browser fires `beforeinstallprompt`.
 
@@ -31,7 +31,7 @@ Turn Adhikaar from a single static demo page into a **fully offline, installable
 index.html              App shell / sections
 style.css               Full light-theme styling + print/responsive
 manifest.webmanifest    PWA metadata
-sw.js                   Service worker (offline cache, adhikaar-v3)
+sw.js                   Service worker (offline cache, adhikaar-v4)
 plan.md                 This plan
 icons/                  icon.svg, icon-192.png, icon-512.png
 vendor/

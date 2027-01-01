@@ -1,5 +1,5 @@
 /* Adhikaar service worker — offline app shell (cache-first, versioned). */
-const CACHE_NAME = "adhikaar-v3";
+const CACHE_NAME = "adhikaar-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
