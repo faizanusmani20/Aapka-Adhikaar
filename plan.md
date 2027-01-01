@@ -19,27 +19,31 @@ Turn Adhikaar from a single static demo page into a **fully offline, installable
 
 ## 3. Offline & PWA architecture
 
-- **No external requests**: remove Google Fonts CDN, use an offline system font stack; all assets local.
+- **No external requests**: remove Google Fonts CDN, use an offline system font stack; all assets — including the local GSAP and Three.js bundles — are stored in `vendor/`.
 - **Scripts are classic (non-module) IIFEs** so they load over `file://` without CORS errors.
-- **PWA layer**: `manifest.webmanifest`, `icons/`, and `sw.js` (cache-first, versioned cache, navigation fallback). The service worker registers only on `http(s)`/`localhost`; `file://` still works fully offline without it.
-- **Storage**: `localStorage` with safe try/catch wrappers for theme, saved cases and generator drafts. Works on `file://` in modern browsers; degrades gracefully if blocked.
+- **PWA layer**: `manifest.webmanifest`, `icons/`, and `sw.js` (cache-first, versioned cache `adhikaar-v2`, navigation fallback). The service worker registers only on `http(s)`/`localhost`; `file://` still works fully offline without it.
+- **Storage**: `localStorage` with safe try/catch wrappers for saved cases and generator drafts. Works on `file://` in modern browsers; degrades gracefully if blocked.
 - **Install button** appears only when the browser fires `beforeinstallprompt`.
 
 ## 4. File structure
 
 ```
 index.html              App shell / sections
-style.css               Full styling + dark theme + print/responsive
+style.css               Full light-theme styling + print/responsive
 manifest.webmanifest    PWA metadata
-sw.js                   Service worker (offline cache)
+sw.js                   Service worker (offline cache, adhikaar-v2)
 plan.md                 This plan
 icons/                  icon.svg, icon-192.png, icon-512.png
+vendor/
+  gsap.min.js           GSAP 3.13.0 (local, offline)
+  three.min.js          Three.js r149 UMD (local, offline)
 js/
   kb.js                 Knowledge base data + category metadata
   matcher.js            Normalization, Devanagari transliteration, scoring engine
   generators.js         Document templates (fields + build functions)
   tools.js              Deadline scenarios + helpline directory
-  app.js                UI state, rendering, storage, PWA, speech helpers
+  hero.js               GSAP page motion + Three.js Lady Justice statue (with fallback)
+  app.js                UI state, rendering, storage, mobile nav, PWA, speech helpers
 tests/
   matcher.test.mjs      Node test suite for matching & KB integrity
 ```
@@ -123,14 +127,18 @@ Tabs with dynamic forms, live draft preview, validation, copy, download `.txt`, 
   - Insurance Ombudsman (1 year from rejection)
 - **Saved cases**: save guidance results to `localStorage`, reopen or delete them; stored references re-render from KB.
 - **Helplines & legal aid**: searchable directory of trusted national numbers/portals with `tel:` links + NALSA/DLSA free legal aid explainer.
-- **Accessibility & convenience**: dark/light theme toggle (persisted, respects system), text-to-speech "Listen" (Web Speech API), voice input for the search box (SpeechRecognition when supported), copy/share/download/print, keyboard shortcuts (Ctrl/⌘+Enter), toasts, skip link, focus styles, reduced-motion support.
+- **Accessibility & convenience**: light theme only (no theme toggle), text-to-speech "Listen" (Web Speech API), voice input for the search box (SpeechRecognition when supported), copy/share/download/print, keyboard shortcuts (Ctrl/⌘+Enter), toasts, skip link, focus styles, reduced-motion support.
+- **Hero motion**: `js/hero.js` builds a stylized patina-and-gold Lady Justice statue in Three.js (blindfold, scales, sword, pedestal, gold dust) driven with GSAP entry/idle motion and pointer parallax. Falls back to a static `.statue-fallback` when WebGL/Three.js is unavailable; reduced-motion users get a static statue and no entrance animations.
+- **GitHub link**: "Star on GitHub" button in the header, mobile menu and footer pointing to `https://github.com/faizanusmani20/Aapka-Adhikaar`.
 
 ## 8. UI/UX changes
 
-- Same brand identity (green/amber, Manrope-like headings via system stack, orbit hero) but cleaner navigation: Find my rights · Documents · Tools · Helplines · About.
+- Same brand identity (green/amber, Manrope-like headings via system stack) with a clean, light-only theme; navigation has Find my rights · Documents · Tools · Helplines · About plus Install (when available), Star on GitHub and "Get help".
+- Mobile navigation: hamburger menu under 900px with dropdown links, GitHub star link and CTA; closes on link click, Escape, outside click or resize to desktop.
+- Hero: GSAP-animated headline/copy/CTA and a Three.js Lady Justice statue with floating info cards and "Lady Justice — the law is blind" caption.
 - Topic grid + category chips generated from KB metadata (single source of truth).
 - Result card adds "Documents to keep" and "Where to go / help" sections, match confidence, related topics, and actions (Copy, Save, Share, Listen, Download .txt).
-- Responsive layout for mobile; readable dark theme.
+- Mobile-first responsive polish: horizontally scrollable chip/doc tab rows, touch-friendly controls, 16px inputs (no iOS zoom), stacked tool/card layouts, no horizontal page overflow at 320–1440px.
 
 ## 9. Testing & verification
 
@@ -140,6 +148,7 @@ Tabs with dynamic forms, live draft preview, validation, copy, download `.txt`, 
   - Stopword-only / garbage queries return no match.
   - Category filtering works.
 - Syntax check every JS file with `node --check`.
+- Headless Chrome smoke checks: light-only theme, GitHub star links, local GSAP/Three.js load + Lady Justice hero (or WebGL fallback), mobile menu behaviour, no external requests, PWA/service-worker offline reload, and no horizontal overflow at 320–1440px.
 - Manual smoke checks via a local static server (PWA/service worker) and direct `file://` open.
 
 ## 10. Rollout order
@@ -148,7 +157,7 @@ Tabs with dynamic forms, live draft preview, validation, copy, download `.txt`, 
 2. `js/kb.js` (knowledge base + categories)
 3. `js/matcher.js` + tests and tuning
 4. `js/generators.js`, `js/tools.js`
-5. `index.html`, `style.css`, `js/app.js`
+5. `index.html`, `style.css`, `js/app.js`, `vendor/`, `js/hero.js`
 6. PWA files (`manifest.webmanifest`, `sw.js`, icons)
 7. Run tests, syntax checks, fix issues, summarize usage.
 

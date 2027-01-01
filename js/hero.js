@@ -70,32 +70,32 @@
   function buildStatue(THREE) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
-    const baseCam = { x: 0.14, y: 0.34, z: 6.0 };
+    const baseCam = { x: 0.14, y: 0.3, z: 6.45 };
     camera.position.set(baseCam.x, baseCam.y, baseCam.z);
-    camera.lookAt(0.1, -0.2, 0);
+    camera.lookAt(0.08, -0.24, 0);
 
     // Lights — soft studio setup with warm gold and cool teal accents.
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x9fbdb2, 0.95));
-    const key = new THREE.DirectionalLight(0xfff2dd, 1.7);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x86b0a2, 0.66));
+    const key = new THREE.DirectionalLight(0xfff1da, 1.28);
     key.position.set(4, 6, 7);
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0xc6ebe0, 0.7);
+    const fill = new THREE.DirectionalLight(0xbfe8dc, 0.46);
     fill.position.set(-5, 2.5, 5);
     scene.add(fill);
-    const rim = new THREE.DirectionalLight(0xffd07a, 1.25);
+    const rim = new THREE.DirectionalLight(0xffc86a, 1.05);
     rim.position.set(-3.5, 4, -5);
     scene.add(rim);
-    const under = new THREE.PointLight(0xffe2ac, 0.55, 9);
+    const under = new THREE.PointLight(0xffdca0, 0.34, 9);
     under.position.set(0.4, -1.1, 3.2);
     scene.add(under);
 
     // Materials — patinated bronze body with gold details.
-    const patina = new THREE.MeshStandardMaterial({ color: 0x267560, roughness: 0.42, metalness: 0.38, side: THREE.DoubleSide });
-    const patinaDark = new THREE.MeshStandardMaterial({ color: 0x184c3e, roughness: 0.5, metalness: 0.34 });
-    const stone = new THREE.MeshStandardMaterial({ color: 0x1a3a32, roughness: 0.62, metalness: 0.22 });
-    const gold = new THREE.MeshStandardMaterial({ color: 0xe9b446, roughness: 0.26, metalness: 0.85 });
-    const goldSoft = new THREE.MeshStandardMaterial({ color: 0xf1cd7c, roughness: 0.36, metalness: 0.7, side: THREE.DoubleSide });
-    const amber = new THREE.MeshStandardMaterial({ color: 0xe7a62a, roughness: 0.32, metalness: 0.65 });
+    const patina = new THREE.MeshStandardMaterial({ color: 0x1c6653, roughness: 0.46, metalness: 0.4, side: THREE.DoubleSide });
+    const patinaDark = new THREE.MeshStandardMaterial({ color: 0x0f4235, roughness: 0.54, metalness: 0.36 });
+    const stone = new THREE.MeshStandardMaterial({ color: 0x0d2a23, roughness: 0.68, metalness: 0.18 });
+    const gold = new THREE.MeshStandardMaterial({ color: 0xd79a2c, roughness: 0.28, metalness: 0.88 });
+    const goldSoft = new THREE.MeshStandardMaterial({ color: 0xe6b54f, roughness: 0.36, metalness: 0.76, side: THREE.DoubleSide });
+    const amber = new THREE.MeshStandardMaterial({ color: 0xc27f18, roughness: 0.34, metalness: 0.7 });
 
     const statue = new THREE.Group();
     statue.position.set(0.16, -0.04, 0);
@@ -134,24 +134,24 @@
 
     /* Robe — flowing lathe silhouette */
     const robeProfile = [
-      [0.0, -0.99], [0.74, -0.99], [0.79, -0.94], [0.72, -0.82],
-      [0.63, -0.62], [0.55, -0.4], [0.47, -0.16], [0.39, 0.08],
+      [0.0, -0.99], [0.62, -0.99], [0.66, -0.94], [0.62, -0.82],
+      [0.57, -0.62], [0.52, -0.4], [0.46, -0.16], [0.39, 0.08],
       [0.33, 0.26], [0.31, 0.38], [0.35, 0.45], [0.32, 0.51], [0.0, 0.51]
     ].map(p => new THREE.Vector2(p[0], p[1]));
     const robe = add(statue, new THREE.LatheGeometry(robeProfile, 48), patina, 0, 0, 0);
     robe.rotation.y = Math.PI / 48;
 
-    // Drapery accents — soft vertical folds across the front of the skirt.
-    const foldMat = new THREE.MeshStandardMaterial({ color: 0x2f8a70, roughness: 0.48, metalness: 0.32 });
-    [-0.42, -0.2, 0.02, 0.24, 0.44].forEach((angle, i) => {
-      const t = new THREE.Mesh(new THREE.TorusGeometry(0.42 + i * 0.045, 0.026, 8, 36, Math.PI * 0.45), foldMat);
-      t.position.set(0, -0.3 - i * 0.085, 0.08);
-      t.rotation.set(Math.PI / 2, 0, angle + 1.05);
-      statue.add(t);
+    // Drapery accents — sculpted vertical folds down the front of the skirt.
+    const foldMat = new THREE.MeshStandardMaterial({ color: 0x154b3c, roughness: 0.5, metalness: 0.34 });
+    [-54, -36, -18, 0, 18, 36, 54].forEach(deg => {
+      const a = deg * Math.PI / 180;
+      const upper = new THREE.Vector3(Math.sin(a) * 0.47, -0.17, Math.cos(a) * 0.47);
+      const lower = new THREE.Vector3(Math.sin(a) * 0.65, -0.92, Math.cos(a) * 0.65);
+      statue.add(limbGeo(upper, lower, 0.016, 0.028, foldMat, 8));
     });
 
     // Gold hem + belt + pendant
-    const hem = add(statue, new THREE.TorusGeometry(0.755, 0.02, 10, 72), gold, 0, -0.9, 0);
+    const hem = add(statue, new THREE.TorusGeometry(0.64, 0.02, 10, 72), gold, 0, -0.9, 0);
     hem.rotation.x = Math.PI / 2;
     const belt = add(statue, new THREE.TorusGeometry(0.385, 0.032, 10, 56), gold, 0, 0.1, 0);
     belt.rotation.x = Math.PI / 2;
@@ -298,10 +298,10 @@
     }
 
     renderer.setClearColor(0x000000, 0);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.05;
 
     const rig = buildStatue(THREE);
     const { scene, camera, statue, beamGroup, leftPan, rightPan, headGroup, dust, baseCam } = rig;
