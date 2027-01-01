@@ -21,7 +21,7 @@ Turn Adhikaar from a single static demo page into a **fully offline, installable
 
 - **No external requests**: remove Google Fonts CDN, use an offline system font stack; all assets — including the local GSAP and Three.js bundles — are stored in `vendor/`.
 - **Scripts are classic (non-module) IIFEs** so they load over `file://` without CORS errors.
-- **PWA layer**: `manifest.webmanifest`, `icons/`, and `sw.js` (cache-first, versioned cache `adhikaar-v4`, navigation fallback). The service worker registers only on `http(s)`/`localhost`; `file://` still works fully offline without it.
+- **PWA layer**: `manifest.webmanifest`, `icons/`, and `sw.js` (cache-first, versioned cache `adhikaar-v6`, navigation fallback). The service worker registers only on `http(s)`/`localhost`; `file://` still works fully offline without it.
 - **Storage**: `localStorage` with safe try/catch wrappers for saved cases and generator drafts. Works on `file://` in modern browsers; degrades gracefully if blocked.
 - **Install button** appears only when the browser fires `beforeinstallprompt`.
 
@@ -31,7 +31,7 @@ Turn Adhikaar from a single static demo page into a **fully offline, installable
 index.html              App shell / sections
 style.css               Full light-theme styling + print/responsive
 manifest.webmanifest    PWA metadata
-sw.js                   Service worker (offline cache, adhikaar-v4)
+sw.js                   Service worker (offline cache, adhikaar-v6)
 plan.md                 This plan
 icons/                  icon.svg, icon-192.png, icon-512.png
 vendor/
@@ -139,6 +139,7 @@ Tabs with dynamic forms, live draft preview, validation, copy, download `.txt`, 
 - Hero: GSAP-animated headline/copy/CTA and a realistic Three.js marble Lady Justice statue (sword, bronze scales, stone pedestal) with floating info cards and "Lady Justice — the law is blind" caption.
 - Topic grid + category chips generated from KB metadata (single source of truth).
 - Result card adds "Documents to keep" and "Where to go / help" sections, match confidence, related topics, and actions (Copy, Save, Share, Listen, Download .txt).
+- Compact, scannable layout: horizontal icon+text topic cards, dense multi-column helpline cards, pill-style hero proof points, section accent bars, a filled topbar CTA and a service-worker update auto-reload so new styles appear without manual cache clearing.
 - Mobile-first responsive polish: horizontally scrollable chip/doc tab rows, touch-friendly controls, 16px inputs (no iOS zoom), stacked tool/card layouts, no horizontal page overflow at 320–1440px.
 
 ## 9. Testing & verification

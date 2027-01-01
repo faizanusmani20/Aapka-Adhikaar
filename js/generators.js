@@ -409,6 +409,268 @@
           `Place: ${clean(v.place) || "__________________"}`
         ].join("\n");
       }
+    },
+
+    /* 7. CHEQUE BOUNCE LEGAL NOTICE */
+    {
+      id: "cheque-notice",
+      label: "Cheque Bounce Notice",
+      badge: "Sec 138 NI Act 1881",
+      filename: "Adhikaar_Cheque_Bounce_Notice.txt",
+      fields: [
+        { id: "payeeName", label: "Your name (payee / holder of cheque)", type: "text", required: true },
+        { id: "payeeAddress", label: "Your address", type: "textarea", required: true },
+        { id: "drawerName", label: "Drawer's name (who issued the cheque)", type: "text", required: true },
+        { id: "drawerAddress", label: "Drawer's address", type: "textarea", required: true },
+        { id: "chequeNumber", label: "Cheque number", type: "text", required: true, placeholder: "e.g. 123456" },
+        { id: "chequeDate", label: "Date on the cheque", type: "date", required: true },
+        { id: "chequeAmount", label: "Cheque amount (Rs.)", type: "text", required: true, placeholder: "e.g. 50000" },
+        { id: "bankName", label: "Drawer's bank and branch", type: "text", placeholder: "e.g. State Bank of India, Mathura Branch" },
+        { id: "returnDate", label: "Date of cheque return memo", type: "date", required: true },
+        { id: "returnReason", label: "Reason for dishonour", type: "select", options: ["Insufficient funds", "Funds insufficient / exceeds arrangement", "Account closed", "Signature mismatch", "Payment stopped by drawer", "Other reason"] },
+        { id: "liability", label: "What was the cheque issued for?", type: "text", required: true, placeholder: "e.g. repayment of a loan / payment for goods supplied" },
+        { id: "place", label: "Place", type: "text" }
+      ],
+      example: {
+        payeeName: "Rohit Sharma", payeeAddress: "12, Krishna Nagar, Mathura, Uttar Pradesh 281001",
+        drawerName: "Suresh Agarwal", drawerAddress: "B-12, Dampier Nagar, Mathura, Uttar Pradesh",
+        chequeNumber: "123456", chequeDate: "2026-12-01", chequeAmount: "50000",
+        bankName: "State Bank of India, Mathura Branch", returnDate: "2026-12-20",
+        returnReason: "Insufficient funds", liability: "repayment of a friendly loan of Rs. 50,000 advanced in October 2026",
+        place: "Mathura"
+      },
+      build(v) {
+        const amount = clean(v.chequeAmount) || "[Amount]";
+        const chequeNo = clean(v.chequeNumber) || "[Cheque No.]";
+        const bank = clean(v.bankName) ? ` drawn on ${clean(v.bankName)}` : "";
+        const reason = clean(v.returnReason) || "Insufficient funds";
+        return [
+          `From: ${clean(v.payeeName) || "[Your Name]"}${clean(v.payeeAddress) ? ", " + clean(v.payeeAddress) : ""}`,
+          "",
+          `To: ${clean(v.drawerName) || "[Drawer's Name]"}${clean(v.drawerAddress) ? ", " + clean(v.drawerAddress) : ""}`,
+          "",
+          `Date: ${todayLong()}`,
+          "",
+          `Subject: Statutory Legal Notice under Section 138 of the Negotiable Instruments Act, 1881 — Dishonour of Cheque No. ${chequeNo}`,
+          "",
+          "Sir/Madam,",
+          "",
+          `1. You issued a cheque bearing No. ${chequeNo} dated ${fmtDate(v.chequeDate)} for Rs. ${amount}/-${bank} in my favour towards discharge of a legally enforceable debt/liability, namely ${clean(v.liability) || "[state the liability]"}.`,
+          `2. I presented the said cheque for encashment within its validity period. The cheque was returned unpaid by your banker with the return memo dated ${fmtDate(v.returnDate)} for the reason "${reason}".`,
+          "3. The dishonour of the cheque for the above reason attracts Section 138 of the Negotiable Instruments Act, 1881, under which you are liable to be punished with imprisonment for a term which may be extended to two years, or with a fine which may extend to twice the amount of the cheque, or with both.",
+          `4. I hereby call upon you to pay the cheque amount of Rs. ${amount}/- together with the costs of this notice within 15 days of receipt of this notice.`,
+          "5. Please note that this notice is being sent within 30 days of receipt of the cheque return memo, as required by Section 138. If you fail to make the payment within the said period of 15 days, I shall be constrained to file a complaint under Section 138 of the Negotiable Instruments Act, 1881 against you before the competent court, entirely at your risk as to costs and consequences.",
+          "",
+          "A copy of this notice is retained for my records.",
+          "",
+          "Yours sincerely,",
+          clean(v.payeeName) || "[Your Name]",
+          `Date: ${todayLong()}`,
+          `Place: ${clean(v.place) || "__________________"}`
+        ].join("\n");
+      }
+    },
+
+    /* 8. CYBER CRIME COMPLAINT */
+    {
+      id: "cyber",
+      label: "Cyber Crime Complaint",
+      badge: "BNSS 2023 / IT Act 2000",
+      filename: "Adhikaar_Cyber_Crime_Complaint.txt",
+      fields: [
+        { id: "name", label: "Your name", type: "text", required: true },
+        { id: "address", label: "Your address", type: "textarea", required: true },
+        { id: "contact", label: "Phone / email", type: "text" },
+        { id: "district", label: "District / cyber crime cell", type: "text", required: true, placeholder: "e.g. Mathura" },
+        { id: "incidentDate", label: "Date of incident", type: "date", required: true },
+        { id: "fraudType", label: "Type of cyber crime", type: "select", options: ["UPI / payment app fraud", "OTP / bank account fraud", "Online shopping / marketplace fraud", "Social media hacking / impersonation", "Sextortion / intimate image abuse", "Cyber stalking / harassment", "Investment / loan app scam", "Other"] },
+        { id: "amountLost", label: "Amount lost (Rs.), if any", type: "text", placeholder: "e.g. 15000" },
+        { id: "platform", label: "App / website / bank involved", type: "text", placeholder: "e.g. XYZ UPI app, State Bank of India" },
+        { id: "txnRefs", label: "Transaction / UTR / account details (optional)", type: "textarea", rows: 2 },
+        { id: "details", label: "What happened? (facts)", type: "textarea", required: true, rows: 4 },
+        { id: "place", label: "Place", type: "text" }
+      ],
+      example: {
+        name: "Rohit Sharma", address: "12, Krishna Nagar, Mathura, Uttar Pradesh 281001", contact: "98xxxxxx01",
+        district: "Mathura", incidentDate: "2026-12-27", fraudType: "UPI / payment app fraud", amountLost: "15000",
+        platform: "XYZ UPI app / State Bank of India",
+        txnRefs: "UTR 123456789012; Debit from A/c XX1234 at 6:42 PM",
+        details: "I received a call from an unknown number claiming to be from my bank's customer care. The caller asked me to install a screen-sharing app to 'update KYC' and then sent a payment request. On approving it, Rs. 15,000 was debited from my account and transferred to an unknown UPI ID. The caller's number is now switched off.",
+        place: "Mathura"
+      },
+      build(v) {
+        const type = clean(v.fraudType) || "cyber crime";
+        return [
+          "To,",
+          "The Station House Officer / In-charge,",
+          `Cyber Crime Police Station / Nodal Cyber Crime Cell, ${clean(v.district) || "[District]"}`,
+          "",
+          `Subject: Complaint regarding ${type} — request for registration of FIR and urgent action`,
+          "",
+          "Respected Sir/Madam,",
+          "",
+          `I, ${clean(v.name) || "[Your Name]"}, resident of ${clean(v.address) || "[Your Address]"}${clean(v.contact) ? `, contact: ${clean(v.contact)}` : ""}, wish to lodge the following complaint:`,
+          "",
+          `1. Date of incident: ${fmtDate(v.incidentDate)}`,
+          `2. Nature of cyber crime: ${type}`,
+          ...(clean(v.amountLost) ? [`3. Amount lost: Rs. ${clean(v.amountLost)}/-`] : []),
+          ...(clean(v.platform) ? [`${clean(v.amountLost) ? "4" : "3"}. Platform / app / bank involved: ${clean(v.platform)}`] : []),
+          ...(clean(v.txnRefs) ? [`Transaction / reference details: ${clean(v.txnRefs)}`] : []),
+          `Facts of the incident: ${clean(v.details) || "[Describe what happened]"}`,
+          "",
+          "I request you to kindly register an FIR, initiate urgent action to trace and freeze the fraudulent transaction/accounts, and preserve the relevant electronic records. I have also reported / will report the incident on the National Cyber Crime Reporting Portal (cybercrime.gov.in) and helpline 1930.",
+          "",
+          "Annexures: Screenshots of chats/calls/transactions, bank statement, UTR details, URLs/account IDs of the accused, and any other evidence.",
+          "",
+          "Thanking you,",
+          "",
+          "Yours faithfully,",
+          clean(v.name) || "[Your Name]",
+          `Date: ${todayLong()}`,
+          `Place: ${clean(v.place) || "__________________"}`
+        ].join("\n");
+      }
+    },
+
+    /* 9. POSH COMPLAINT */
+    {
+      id: "posh",
+      label: "POSH Complaint",
+      badge: "Sec 9 POSH Act 2013",
+      filename: "Adhikaar_POSH_Complaint.txt",
+      fields: [
+        { id: "organisation", label: "Organisation / workplace name", type: "text", required: true },
+        { id: "committee", label: "Complaint to", type: "select", options: ["Internal Committee (IC)", "Local Committee (LC)"] },
+        { id: "name", label: "Your name (complainant)", type: "text", required: true },
+        { id: "designation", label: "Designation / department", type: "text" },
+        { id: "contact", label: "Phone / email", type: "text" },
+        { id: "incidentDate", label: "Date of incident (or last incident)", type: "date", required: true },
+        { id: "incidentPlace", label: "Place of incident", type: "text", placeholder: "e.g. Office, 3rd floor, after 7 PM" },
+        { id: "incidentType", label: "Nature of harassment", type: "select", options: ["Unwelcome physical contact or advances", "Sexually coloured remarks or jokes", "Showing pornography / explicit content", "Unwanted messages, calls or requests", "Demand for sexual favour (quid pro quo)", "Stalking or following", "Other"] },
+        { id: "respondent", label: "Respondent details (name/designation, if known)", type: "textarea", rows: 2 },
+        { id: "details", label: "What happened? (facts, dates, sequence)", type: "textarea", required: true, rows: 4 },
+        { id: "witnesses", label: "Witnesses (names/contact, if any)", type: "textarea", rows: 2 },
+        { id: "relief", label: "Relief / action requested (optional)", type: "textarea", rows: 2 },
+        { id: "place", label: "Place", type: "text" }
+      ],
+      example: {
+        organisation: "ABC Manufacturing Pvt. Ltd.", committee: "Internal Committee (IC)", name: "Rohit Sharma",
+        designation: "Machine Operator, Production Department", contact: "98xxxxxx01", incidentDate: "2026-12-10",
+        incidentPlace: "Production floor and supervisor's cabin, night shift",
+        incidentType: "Sexually coloured remarks or jokes",
+        respondent: "Mr. X, Shift Supervisor, Production Department",
+        details: "On 10 December 2026, during the night shift, my supervisor made repeated sexually coloured remarks about me and touched my shoulder despite my clear objection. When I protested, he warned me not to complain. Two other workers were present nearby and saw and heard part of the incident.",
+        witnesses: "Co-worker A (production line), Co-worker B (packing section)",
+        relief: "Conduct an inquiry, ensure I am not subjected to retaliation, and take appropriate action against the respondent as per the POSH Act and service rules.",
+        place: "Mathura"
+      },
+      build(v) {
+        const org = clean(v.organisation) || "[Organisation]";
+        const committee = clean(v.committee) || "Internal Committee (IC)";
+        return [
+          "To,",
+          "The Presiding Officer,",
+          `${committee},`,
+          org,
+          "",
+          "Subject: Written complaint under Section 9 of the Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013",
+          "",
+          "Respected Sir/Madam,",
+          "",
+          `1. Complainant: ${clean(v.name) || "[Your Name]"}${clean(v.designation) ? `, ${clean(v.designation)}` : ""}, ${org}${clean(v.contact) ? `, contact: ${clean(v.contact)}` : ""}.`,
+          `2. Date and place of incident: ${fmtDate(v.incidentDate)}${clean(v.incidentPlace) ? `, ${clean(v.incidentPlace)}` : ""}.`,
+          `3. Nature of sexual harassment: ${clean(v.incidentType) || "[Nature of harassment]"}.`,
+          ...(clean(v.respondent) ? [`4. Respondent: ${clean(v.respondent)}.`] : []),
+          `5. Facts of the incident: ${clean(v.details) || "[Describe what happened]"}`,
+          ...(clean(v.witnesses) ? [`6. Witnesses: ${clean(v.witnesses)}`] : []),
+          "",
+          "I submit that the above conduct amounts to sexual harassment as defined under Section 2(n) of the Act. I request the Committee to conduct an inquiry in accordance with the Act, provide appropriate interim relief, and take recommended action against the respondent. Kindly ensure confidentiality and protect me from retaliation.",
+          ...(clean(v.relief) ? ["", `Relief / action requested: ${clean(v.relief)}`] : []),
+          "",
+          "Note: A complaint is ordinarily to be made within 3 months of the incident (or the last incident in a series); the Committee may extend this by a further 3 months for reasons recorded in writing.",
+          "",
+          "Annexures: Copies of messages/emails, witness details, medical records or other supporting evidence.",
+          "",
+          "Thanking you,",
+          "",
+          "Yours faithfully,",
+          clean(v.name) || "[Your Name]",
+          `Date: ${todayLong()}`,
+          `Place: ${clean(v.place) || "__________________"}`
+        ].join("\n");
+      }
+    },
+
+    /* 10. RTI SECOND APPEAL */
+    {
+      id: "rti-second",
+      label: "RTI Second Appeal",
+      badge: "Sec 19(3) RTI Act 2005",
+      filename: "Adhikaar_RTI_Second_Appeal.txt",
+      fields: [
+        { id: "commission", label: "Information Commission", type: "select", options: ["Central Information Commission", "State Information Commission"] },
+        { id: "dept", label: "Department / Public Authority", type: "text", required: true },
+        { id: "name", label: "Your name (appellant)", type: "text", required: true },
+        { id: "address", label: "Your address", type: "textarea", required: true },
+        { id: "rtiDate", label: "Date RTI application was filed", type: "date", required: true },
+        { id: "refNo", label: "RTI receipt / registration number (optional)", type: "text" },
+        { id: "appealDate", label: "Date First Appeal was filed", type: "date", required: true },
+        { id: "faaOrderDate", label: "Date of First Appellate Authority's order (if any)", type: "date" },
+        { id: "faaReason", label: "What happened in the First Appeal?", type: "select", options: ["No decision by First Appellate Authority", "First Appeal rejected", "Information still not provided", "Incomplete or incorrect information given", "Excessive fee demanded"] },
+        { id: "question", label: "What information did you ask for?", type: "textarea", required: true, rows: 3 },
+        { id: "grounds", label: "Grounds of appeal (optional)", type: "textarea", rows: 2 },
+        { id: "place", label: "Place", type: "text" }
+      ],
+      example: {
+        commission: "Central Information Commission", dept: "Municipal Corporation, Mathura",
+        name: "Rohit Sharma", address: "12, Krishna Nagar, Mathura, Uttar Pradesh 281001",
+        rtiDate: "2027-01-05", refNo: "RTI/2027/118", appealDate: "2027-02-16", faaOrderDate: "2027-03-20",
+        faaReason: "Information still not provided",
+        question: "Why was my ration card application no. RC-2026-12345 rejected and what is its current status?",
+        grounds: "The First Appellate Authority disposed of my appeal without directing the Public Information Officer to supply the information sought.",
+        place: "Mathura"
+      },
+      build(v) {
+        const dept = clean(v.dept) || "[Department / Public Authority]";
+        const reasonMap = {
+          "No decision by First Appellate Authority": "has failed to decide my First Appeal within the statutory period of 30 days, resulting in a deemed dismissal of the appeal",
+          "First Appeal rejected": "dismissed my First Appeal without directing the Public Information Officer to furnish the information",
+          "Information still not provided": "disposed of my First Appeal, but the requested information has still not been furnished to me",
+          "Incomplete or incorrect information given": "disposed of my First Appeal, but the information furnished is incomplete or incorrect",
+          "Excessive fee demanded": "disposed of my First Appeal without addressing the excessive fee demanded by the Public Information Officer"
+        };
+        const outcome = reasonMap[clean(v.faaReason)] || reasonMap["Information still not provided"];
+        return [
+          "To,",
+          "The Registrar / Secretary,",
+          clean(v.commission) || "Central Information Commission",
+          "",
+          "Subject: Second Appeal under Section 19(3) of the Right to Information Act, 2005",
+          "",
+          `1. Appellant: ${clean(v.name) || "[Your Name]"}, resident of ${clean(v.address) || "[Your Address]"}.`,
+          `2. Public Authority: ${dept}.`,
+          `3. I filed an application dated ${fmtDate(v.rtiDate)} under Section 6(1) of the Right to Information Act, 2005` + (clean(v.refNo) ? ` (Receipt/Registration No. ${clean(v.refNo)})` : "") + ", seeking the following information:",
+          ...numbered(v.question),
+          `4. The Public Information Officer failed to furnish the requested information within the statutory period of 30 days, resulting in a deemed refusal under Section 7(2) of the Act.`,
+          `5. Being aggrieved, I filed a First Appeal dated ${fmtDate(v.appealDate)} before the First Appellate Authority, ${dept}. The First Appellate Authority${clean(v.faaOrderDate) ? ` vide order dated ${fmtDate(v.faaOrderDate)}` : ""} ${outcome}.`,
+          "6. Being still aggrieved, I file this Second Appeal under Section 19(3) of the Right to Information Act, 2005 within 90 days of the order / deemed decision of the First Appellate Authority.",
+          ...(clean(v.grounds) ? ["", "Grounds of appeal:", clean(v.grounds)] : []),
+          "",
+          "Prayer:",
+          "1. Direct the Public Information Officer to furnish the information sought within such time as this Commission may direct;",
+          "2. Initiate penalty proceedings under Section 20 of the Act for the delay/refusal in furnishing the information;",
+          "3. Pass such further orders as this Commission deems fit.",
+          "",
+          "Annexures: Copy of RTI application; proof of submission; copy of First Appeal; copy of First Appellate Authority's order (if any); copies of replies, if any.",
+          "",
+          "Thanking you,",
+          "",
+          "Yours faithfully,",
+          clean(v.name) || "[Your Name]",
+          `Date: ${todayLong()}`,
+          `Place: ${clean(v.place) || "__________________"}`
+        ].join("\n");
+      }
     }
   ];
 

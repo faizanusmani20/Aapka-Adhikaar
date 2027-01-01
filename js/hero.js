@@ -18,9 +18,8 @@
     if (!gsap || reducedMotion) return;
 
     const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-    tl.from(".eyebrow", { y: 16, opacity: 0, duration: 0.5 }, 0)
-      .from(".hero h1", { y: 28, opacity: 0, duration: 0.8 }, 0.08)
-      .from(".hero-copy", { y: 18, opacity: 0, duration: 0.65 }, 0.24)
+    tl.from(".hero h1", { y: 28, opacity: 0, duration: 0.8 }, 0.06)
+      .from(".hero-copy", { y: 18, opacity: 0, duration: 0.65 }, 0.22)
       .from(".hero-proof span", { y: 12, opacity: 0, duration: 0.45, stagger: 0.07 }, 0.36)
       .from(".hero-cta > *", { y: 14, opacity: 0, duration: 0.5, stagger: 0.09 }, 0.46)
       .from(".hero-stage", { opacity: 0, scale: 0.92, duration: 0.95, ease: "power2.out" }, 0.12)

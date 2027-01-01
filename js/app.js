@@ -976,6 +976,16 @@
       toast("Adhikaar installed — you can open it offline");
     });
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+      const hadController = !!navigator.serviceWorker.controller;
+      let reloadedForUpdate = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        // A newer service worker took over an already-open tab: reload once so the
+        // fresh HTML/CSS/JS (not the previous cached build) is shown immediately.
+        if (hadController && !reloadedForUpdate) {
+          reloadedForUpdate = true;
+          location.reload();
+        }
+      });
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("sw.js").catch(() => {});
       });
