@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="About Adhikaar — a free, offline-first legal awareness PWA for everyday problems in India. How it works, what it covers, privacy, limitations and frequently asked questions.">
+<meta name="theme-color" content="#176b55">
+<title>About — Adhikaar</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>
+(function () {
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    var manifest = document.createElement("link");
+    manifest.rel = "manifest";
+    manifest.href = "manifest.webmanifest";
+    document.head.appendChild(manifest);
+  }
+})();
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <nav class="nav" aria-label="Primary navigation">
+    <a href="index.html" class="brand" aria-label="Adhikaar home">
+      <span class="logo" aria-hidden="true"></span>
+      <span class="brand-name">Adhikaar<span class="brand-dot">.</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="rights.html">Rights library</a>
+      <a href="documents.html">Documents</a>
+      <a href="tools.html">Tools</a>
+      <a href="helplines.html">Helplines</a>
+      <a href="about.html" aria-current="page">About</a>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn install-btn" id="installBtn" type="button" hidden title="Install Adhikaar as an app">Install</button>
+      <a class="github-star" href="https://github.com/faizanusmani20/Aapka-Adhikaar" target="_blank" rel="noopener noreferrer" aria-label="Star Aapka-Adhikaar on GitHub" title="Star this project on GitHub">
+        <svg class="gh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span class="gh-label">Star on GitHub</span>
+        <svg class="gh-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2l2.9 6.26 6.85.62-5.18 4.53 1.55 6.73L12 16.7l-6.12 3.44 1.55-6.73L2.25 8.88l6.85-.62L12 2z"/></svg>
+      </a>
+      <a class="nav-cta" href="index.html#searchBox">Get help →</a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <div class="mobile-menu" id="mobileMenu" role="navigation" aria-label="Mobile navigation">
+    <a class="mobile-link" href="index.html">Home <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="rights.html">Rights library <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="documents.html">Documents <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="tools.html">Tools &amp; deadlines <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="helplines.html">Helplines &amp; legal aid <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="about.html" aria-current="page">About <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="https://github.com/faizanusmani20/Aapka-Adhikaar" target="_blank" rel="noopener noreferrer">Star on GitHub <span aria-hidden="true">★</span></a>
+    <a class="primary-btn mobile-cta" href="index.html#searchBox">Describe your problem →</a>
+  </div>
+</header>
+
+<main class="page-main" id="main">
+  <section class="page-head container">
+    <span class="page-kicker">About Adhikaar</span>
+    <h1>Know your rights. Know your next step.</h1>
+    <p>Adhikaar is a free, offline-first legal awareness app for everyday problems in India. It turns a plain description of what happened — in English, Hinglish or हिंदी — into clear educational guidance, ready-to-review drafts, deadlines and the right helpline to call.</p>
+  </section>
+
+  <section class="section container" id="features">
+    <div class="section-head">
+      <div>
+        <h2>What's inside</h2>
+        <p>Everything is built into the app: no accounts, no ads, no external fonts, scripts or trackers.</p>
+      </div>
+    </div>
+    <div class="feature-grid feature-grid-6">
+      <article class="feature-card">
+        <span class="feature-icon" aria-hidden="true">⚖</span>
+        <span class="feature-kicker">15 areas · 61 guides</span>
+        <h3>Rights library</h3>
+        <p>Plain-language guides on housing, RTI, consumer, wages, cyber crime, family, police, banking, insurance, pension and more — searchable and filterable offline.</p>
+        <a class="feature-link" href="rights.html">Browse guides <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="feature-card">
+        <span class="feature-icon" aria-hidden="true">✦</span>
+        <span class="feature-kicker">English · Hinglish · हिंदी</span>
+        <h3>Problem search</h3>
+        <p>Describe your situation the way you would to a friend. A local keyword matcher suggests the closest guides and ranks them by confidence — no internet or AI service needed.</p>
+        <a class="feature-link" href="index.html#searchBox">Describe a problem <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="feature-card">
+        <span class="feature-icon" aria-hidden="true">✍</span>
+        <span class="feature-kicker">11 templates</span>
+        <h3>Document studio</h3>
+        <p>RTI application and first appeal, consumer complaint, police complaint, rent notice, labour complaint, cheque bounce notice, cyber complaint, POSH complaint and legal aid application — copy, download, print or listen.</p>
+        <a class="feature-link" href="documents.html">Open documents <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="feature-card">
+        <span class="feature-icon" aria-hidden="true">⏱</span>
+        <span class="feature-kicker">6 timelines · .ics export</span>
+        <h3>Deadlines &amp; tools</h3>
+        <p>Work out RTI, consumer, cheque-bounce, POSH, insurance and more time limits and download calendar reminders. Save cases with notes, tick off action steps and back everything up locally.</p>
+        <a class="feature-link" href="tools.html">Open tools <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="feature-card">
+        <span class="feature-icon" aria-hidden="true">☎</span>
+        <span class="feature-kicker">28 helplines · 35 States/UTs</span>
+        <h3>Helplines &amp; legal aid</h3>
+        <p>Search national helplines and grievance portals, find your State Legal Services Authority and check in seconds whether you may qualify for free legal aid under Section 12.</p>
+        <a class="feature-link" href="helplines.html">Find help <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="feature-card">
+        <span class="feature-icon" aria-hidden="true">⑂</span>
+        <span class="feature-kicker">Works offline</span>
+        <h3>Private by design</h3>
+        <p>Install it as an app or just open the file. Once loaded, it works without internet. Your questions, drafts, notes and checklists stay in this browser — nothing is uploaded.</p>
+        <a class="feature-link" href="https://github.com/faizanusmani20/Aapka-Adhikaar" target="_blank" rel="noopener noreferrer">View source on GitHub <span aria-hidden="true">↗</span></a>
+      </article>
+    </div>
+  </section>
+
+  <section class="section container" id="how">
+    <div class="section-head">
+      <div>
+        <h2>How it works</h2>
+        <p>Four steps from a confusing problem to a clear next move.</p>
+      </div>
+    </div>
+    <ol class="how-steps">
+      <li>
+        <span class="how-num">1</span>
+        <h3>Describe it plainly</h3>
+        <p>Type or speak what happened in English, Hinglish or Hindi. No legal words required.</p>
+      </li>
+      <li>
+        <span class="how-num">2</span>
+        <h3>Get the guide</h3>
+        <p>See what the law says, practical steps you can take, documents to keep and who can help — with the matching law cited.</p>
+      </li>
+      <li>
+        <span class="how-num">3</span>
+        <h3>Act on it</h3>
+        <p>Tick off steps, generate a first draft, calculate a deadline, add reminders to your calendar and save notes for later.</p>
+      </li>
+      <li>
+        <span class="how-num">4</span>
+        <h3>Reach a real person</h3>
+        <p>Call the right helpline, contact your DLSA or apply for free legal aid when you need a lawyer or mediator.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="section container" id="faq">
+    <div class="section-head">
+      <div>
+        <h2>Frequently asked questions</h2>
+        <p>Short answers about how Adhikaar works and what it can and cannot do.</p>
+      </div>
+    </div>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>Is Adhikaar legal advice?</summary>
+        <p>No. Adhikaar gives plain-language educational information about rights, procedures and typical timelines. It is not a lawyer, does not create an advocate–client relationship and cannot replace professional legal advice about your specific facts. For legal aid or a lawyer, call NALSA's helpline 15100 or Tele-Law 14454.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does Adhikaar work without internet?</summary>
+        <p>Yes. All guidance, drafts, deadlines, helplines and glossary terms are packaged inside the app. When you visit the hosted version in a modern browser, the service worker caches the pages so they open offline afterwards. You can also double-click <code>index.html</code> from the downloaded folder and use everything without a server.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does it work in Hindi or Hinglish?</summary>
+        <p>You can describe your problem in English, Hinglish or Devanagari Hindi. The matcher understands common Hindi and Hinglish words (for example “kiraya”, “security deposit”, “paisa”, “salary”, “FIR”, “shikayat”) and matches them to the right guide. The written guides themselves are in simple English.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Where is my data stored?</summary>
+        <p>Everything you type — questions, saved cases, notes, checklists, drafts and deadline inputs — stays in your browser's local storage on this device. Adhikaar has no server, no account system, no analytics and no trackers. Use the backup tool on the Tools page to export or restore your data as a JSON file.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can I install it as an app?</summary>
+        <p>Yes, when you open the hosted version over HTTPS (or localhost). Use your browser's install option or the Install button in the header. The installed app launches full-screen and works offline. On the desktop, simply opening the HTML file also works.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Are the document drafts ready to file?</summary>
+        <p>They are structured first drafts in commonly used formats. You must fill in accurate details, attach the required documents, sign where needed and verify current rules, fees, limitation periods and the correct authority before submitting. Some templates — like RTI or consumer complaints — may need additions for your particular facts.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How accurate are the deadlines and helpline numbers?</summary>
+        <p>They are calculated from the date you enter using the periods stated in the relevant law or scheme, and the numbers are drawn from official sources at the time of writing. Court holidays, state rules, notifications and facts can change how a period is computed, and helpline numbers or portals can change too. Always verify with the court, authority or official website before relying on a date.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does Adhikaar send my data to an AI service?</summary>
+        <p>No. The matcher is a deterministic, rule-based keyword and transliteration matcher bundled with the app. No query ever leaves your device. Voice input, if your browser supports it, uses the browser's own speech recognition, which may require internet depending on the browser.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Who built Adhikaar and can I contribute?</summary>
+        <p>Adhikaar is a student civic-tech project for legal awareness. The source is on GitHub at <a href="https://github.com/faizanusmani20/Aapka-Adhikaar" target="_blank" rel="noopener noreferrer">faizanusmani20/Aapka-Adhikaar</a>. Suggestions, corrections and pull requests are welcome — especially to keep the legal content accurate and current.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="section container" id="disclaimer">
+    <div class="disclaimer-card">
+      <h2>Disclaimer &amp; privacy</h2>
+      <p><strong>Educational use only.</strong> The guides, generated drafts, deadline calculations, eligibility check and helpline listings are provided for general awareness and are not legal advice. Laws, rules, fees, formats and timelines vary by State/UT and change over time. Always verify current rules with the relevant court, authority or a qualified lawyer before acting.</p>
+      <p><strong>Your privacy.</strong> Adhikaar has no backend and no analytics. Data you enter stays in this browser's local storage. Browser speech recognition, external links you choose to open (such as nalsa.gov.in, SLSA websites or government portals) and hosting of the site are governed by their own providers. When you are online the site may simply load its own static files from the server hosting it.</p>
+      <p><strong>No warranty.</strong> While every effort is made to keep content accurate, Adhikaar is provided “as is” without warranties of any kind. Adhikaar is not affiliated with NALSA, any court, government body or the helplines listed.</p>
+    </div>
+  </section>
+
+  <nav class="page-pager container" aria-label="Page navigation">
+    <a class="pager-card prev" href="helplines.html">
+      <span class="pager-kicker"><span aria-hidden="true">←</span> Previous</span>
+      <strong>Helplines &amp; legal aid</strong>
+      <small>Who to call and whether you qualify for free legal aid</small>
+    </a>
+    <a class="pager-card next" href="index.html">
+      <span class="pager-kicker">Back to start <span aria-hidden="true">→</span></span>
+      <strong>Home &amp; problem search</strong>
+      <small>Describe what happened and get guidance</small>
+    </a>
+  </nav>
+</main>
+
+<footer>
+  <div class="container footer-row">
+    <div class="footer-identity">
+      <span class="footer-brand">Adhikaar.</span>
+      <a class="footer-github" href="https://github.com/faizanusmani20/Aapka-Adhikaar" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        Star on GitHub
+      </a>
+    </div>
+    <div class="footer-right">
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="rights.html">Rights library</a>
+        <a href="documents.html">Documents</a>
+        <a href="tools.html">Tools</a>
+        <a href="helplines.html">Helplines</a>
+        <a href="about.html">About</a>
+      </nav>
+      <span class="footer-note">
+        A student project for civic and legal awareness. Guidance and generated documents are informational and are not a substitute
+        for professional legal advice. Laws, fees, timelines and helpline numbers can change — verify current rules before filing.
+        Works offline; everything you type stays on this device.
+      </span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="js/kb.js"></script>
+<script src="js/matcher.js"></script>
+<script src="js/generators.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/glossary.js"></script>
+<script src="js/guide-actions.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

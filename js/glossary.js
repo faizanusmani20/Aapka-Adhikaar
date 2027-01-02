@@ -95,7 +95,13 @@
     { term: "DPDP Act", tag: "Cyber & Privacy", meaning: "The Digital Personal Data Protection Act, 2023. It gives individuals rights over their personal data and imposes duties on organisations that process it.", kb: "cyber-privacy" },
     { term: "Data fiduciary", tag: "Cyber & Privacy", meaning: "An organisation that decides the purpose and means of processing personal data. It must follow consent, security and notice obligations under the DPDP Act.", kb: "cyber-privacy" },
     { term: "NCRP", tag: "Cyber & Privacy", meaning: "The National Cyber Crime Reporting Portal (cybercrime.gov.in), where cyber crimes, especially financial fraud, can be reported online. Helpline: 1930.", kb: "cyber-upi" },
-    { term: "Golden hour (cyber fraud)", tag: "Cyber & Privacy", meaning: "The first few hours after an online financial fraud. Reporting to 1930 or NCRP immediately improves the chance of freezing or tracing the money.", kb: "cyber-upi" }
+    { term: "Golden hour (cyber fraud)", tag: "Cyber & Privacy", meaning: "The first few hours after an online financial fraud. Reporting to 1930 or NCRP immediately improves the chance of freezing or tracing the money.", kb: "cyber-upi" },
+
+    /* Legal aid & access to justice */
+    { term: "Legal aid", tag: "Legal aid", meaning: "Free legal services — such as a lawyer, drafting help, court-fee exemption and Lok Adalat support — for eligible people under the Legal Services Authorities Act, 1987. Helpline: 15100.", kb: "legal-aid" },
+    { term: "DLSA (District Legal Services Authority)", tag: "Legal aid", meaning: "The legal services body at the district court that receives legal-aid applications, assigns panel lawyers and organises Lok Adalats. Call 15100 to reach your DLSA.", kb: "legal-aid" },
+    { term: "NALSA", tag: "Legal aid", meaning: "The National Legal Services Authority, which coordinates free legal aid across India through State and District Legal Services Authorities. Helpline: 15100.", kb: "legal-aid" },
+    { term: "Tele-Law", tag: "Legal aid", meaning: "A free pre-litigation legal advice service that connects citizens with panel lawyers by phone, video or the Tele-Law app. Toll-free number: 14454.", kb: "legal-aid" }
   ];
 
   root.AdhikaarGlossary = GLOSSARY;

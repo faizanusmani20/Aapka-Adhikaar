@@ -1,7 +1,7 @@
 {
   "name": "Adhikaar — Know Your Rights, Know Your Next Step",
   "short_name": "Adhikaar",
-  "description": "Plain-language legal awareness and document drafts for everyday problems in English, Hinglish and Hindi. Works offline.",
+  "description": "Plain-language legal awareness, document drafts, deadlines and helplines for everyday problems in India. Works offline.",
   "lang": "en-IN",
   "dir": "ltr",
   "start_url": "./index.html",
@@ -35,6 +35,36 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Rights library",
+      "short_name": "Library",
+      "description": "Browse 61 plain-language legal guides",
+      "url": "./rights.html",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Document studio",
+      "short_name": "Documents",
+      "description": "Create RTI, complaint and notice drafts",
+      "url": "./documents.html",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Deadlines & tools",
+      "short_name": "Tools",
+      "description": "Calculate deadlines, saved cases and backups",
+      "url": "./tools.html",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Helplines & legal aid",
+      "short_name": "Helplines",
+      "description": "Helplines, State legal services and free legal aid check",
+      "url": "./helplines.html",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

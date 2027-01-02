@@ -1489,12 +1489,12 @@
       ],
       steps: [
         "Call the National Legal Services Helpline 15100 or visit your District Court's DLSA office/Front Office with ID and income proof.",
-        "Submit a simple application stating your problem and that you seek legal aid; ask for the Legal Aid Defence Counsel/free advocate if it is a criminal case.",
+        "Submit a simple application stating your problem and that you seek legal aid; you can also apply online through the NALSA Legal Services Management System (LSMS) or get free pre-litigation advice on Tele-Law 14454.",
         "If eligible, a panel lawyer is assigned; cooperate with documents and attend hearings.",
         "For Lok Adalat settlement of small civil/cheque/traffic disputes, ask DLSA about pre-litigation mediation/Lok Adalat."
       ],
       docs: ["ID/address proof", "Income proof (or eligibility category proof, e.g., SC/ST/women)", "Related case documents/notices"],
-      help: "NALSA Helpline 15100 · nalsa.gov.in · District Legal Services Authority (DLSA) at your district court · State Legal Services Authority."
+      help: "NALSA Helpline 15100 · nalsa.gov.in · NALSA LSMS portal (scourtapp.nic.in/LSMS_New) · Tele-Law 14454 · District Legal Services Authority (DLSA) at your district court."
     },
     {
       id: "legal-limitation",

@@ -21,18 +21,23 @@ Turn Adhikaar from a single static demo page into a **fully offline, installable
 
 - **No external requests**: remove Google Fonts CDN, use an offline system font stack; all assets — including the local GSAP and Three.js bundles — are stored in `vendor/`.
 - **Scripts are classic (non-module) IIFEs** so they load over `file://` without CORS errors.
-- **PWA layer**: `manifest.webmanifest`, `icons/`, and `sw.js` (cache-first, versioned cache `adhikaar-v6`, navigation fallback). The service worker registers only on `http(s)`/`localhost`; `file://` still works fully offline without it.
-- **Storage**: `localStorage` with safe try/catch wrappers for saved cases and generator drafts. Works on `file://` in modern browsers; degrades gracefully if blocked.
+- **PWA layer**: `manifest.webmanifest` (app shortcuts to Library, Documents, Tools and Helplines), `icons/`, and `sw.js` (cache-first, versioned cache `adhikaar-v8`, all six pages precached, navigation fallback that resolves `?guide=` / `?deadline=` style URLs with `ignoreSearch`). The service worker registers only on `http(s)`/`localhost`; `file://` still works fully offline without it.
+- **Storage**: `localStorage` with safe try/catch wrappers for saved cases, notes, action checklists and generator drafts, plus local JSON backup/restore. Works on `file://` in modern browsers; degrades gracefully if blocked.
 - **Install button** appears only when the browser fires `beforeinstallprompt`.
 
 ## 4. File structure
 
 ```
-index.html              App shell / sections
-style.css               Full light-theme styling + print/responsive
-manifest.webmanifest    PWA metadata
-sw.js                   Service worker (offline cache, adhikaar-v6)
-plan.md                 This plan
+index.html              Home: hero, topic grid, problem search + guidance
+rights.html             Rights library: searchable/filterable grid + guide detail view
+documents.html          Document studio: 11 offline draft templates
+tools.html              Deadlines (+ .ics), saved cases, backup, glossary
+helplines.html          Helplines, State LSA picker, free legal-aid eligibility check
+about.html              Features, how it works, FAQ, privacy & disclaimer
+style.css               Full light-theme styling + slide transitions + responsive
+manifest.webmanifest    PWA metadata + shortcuts
+sw.js                   Service worker (offline cache, adhikaar-v8)
+PLAN.md                 This plan
 icons/                  icon.svg, icon-192.png, icon-512.png
 vendor/
   gsap.min.js           GSAP 3.13.0 (local, offline)
@@ -40,13 +45,16 @@ vendor/
 js/
   kb.js                 Knowledge base data + category metadata
   matcher.js            Normalization, Devanagari transliteration, scoring engine
-  generators.js         Document templates (fields + build functions)
-  tools.js              Deadline scenarios + helpline directory
+  generators.js         11 document templates (fields + build functions)
+  guide-actions.js      Guide → generator / deadline deep-link map
+  tools.js              Deadline scenarios, helpline directory, State LSAs, .ics export, legal-aid eligibility
+  glossary.js           80 plain-language legal terms with guide links
   statue-data.js        Bundled CC0 classical statue scan geometry (trimmed, base64)
   hero.js               GSAP page motion + Three.js classical Lady Justice statue (with fallback)
-  app.js                UI state, rendering, storage, mobile nav, PWA, speech helpers
+  app.js                UI state, rendering, storage, library, transitions, mobile nav, PWA, speech
 tests/
-  matcher.test.mjs      Node test suite for matching & KB integrity
+  matcher.test.mjs      Matcher behaviour and KB integrity tests
+  content.test.mjs      KB, generator, tools, glossary, guide-action and eligibility tests
 ```
 
 ## 5. Knowledge base expansion
@@ -106,9 +114,9 @@ Pipeline (identical for query and KB text):
 
 ## 7. New features
 
-### 7.1 Document generators (6 templates)
+### 7.1 Document generators (11 templates)
 
-Tabs with dynamic forms, live draft preview, validation, copy, download `.txt`, print, listen, fill example, clear, and auto-saved drafts per template:
+Tabs with dynamic forms, live draft preview, validation, copy, download `.txt`, print, listen, fill example, clear, `?gen=` deep links and auto-saved drafts per template:
 
 1. RTI Application — Sec 6(1) RTI Act 2005 (multi-question, fee/BPL options).
 2. RTI First Appeal — Sec 19(1) (no reply / rejection / partial info).
@@ -116,6 +124,11 @@ Tabs with dynamic forms, live draft preview, validation, copy, download `.txt`, 
 4. Police Complaint / FIR Request — BNSS 2023 (offence type, incident details).
 5. Rent Deposit Refund Demand Notice — Model Tenancy Act / state rent law.
 6. Complaint to Labour Commissioner — unpaid wages / termination.
+7. Cheque Bounce / Dishonour Notice — Sec 138 NI Act 1881.
+8. Cyber Crime Complaint — National Cyber Crime Reporting Portal / Sec 66C–66D IT Act.
+9. POSH Complaint — Sexual Harassment of Women at Workplace Act 2013 (Internal/Local Committee).
+10. Insurance Claim / Ombudsman Complaint — policy rejection / delay.
+11. Legal Aid Application — Sec 12 Legal Services Authorities Act 1987 to DLSA.
 
 ### 7.2 Tools
 
@@ -126,31 +139,37 @@ Tabs with dynamic forms, live draft preview, validation, copy, download `.txt`, 
   - Cheque bounce 30 + 15 + 30 days
   - POSH complaint (3 + 3 months extension)
   - Insurance Ombudsman (1 year from rejection)
-- **Saved cases**: save guidance results to `localStorage`, reopen or delete them; stored references re-render from KB.
-- **Helplines & legal aid**: searchable directory of trusted national numbers/portals with `tel:` links + NALSA/DLSA free legal aid explainer.
+- **Calendar export**: every deadline calculation can be downloaded as an `.ics` file with reminders three days before each date.
+- **Saved cases, checklists & backup**: save guidance results, tick off action steps, add notes, reopen cases in the library, and export/restore everything as a local JSON backup. Nothing leaves the device.
+- **Glossary**: 80 plain-language legal terms with links to the related guide.
+- **Rights library**: search and category filters across all 61 guides, dedicated guide pages with previous/next navigation and deep links (`rights.html?guide=<id>`).
+- **Helplines & legal aid**: searchable directory of trusted national numbers/portals with `tel:` links (28 entries), NALSA/DLSA explainer, State/UT Legal Services Authority picker (35 States/UTs), Tele-Law 14454 and NALSA LSMS links, plus a self-declared Section 12 eligibility checker that routes users to 15100, LSMS, Tele-Law or a legal-aid draft.
+- **FAQ & About**: explains what the app is, how matching works, privacy, installability and limitations.
+- **Deep links**: guide results link to the relevant document generator or deadline calculator, and generators/deadlines can be opened directly via `?gen=` / `?deadline=`.
 - **Accessibility & convenience**: light theme only (no theme toggle), text-to-speech "Listen" (Web Speech API), voice input for the search box (SpeechRecognition when supported), copy/share/download/print, keyboard shortcuts (Ctrl/⌘+Enter), toasts, skip link, focus styles, reduced-motion support.
 - **Hero motion**: `js/hero.js` assembles a realistic classical Lady Justice from the CC0 "Greek Goddess Marble Statue" scan (`js/statue-data.js`, trimmed to drop its original square base), a code-built bronze sword and balance scales, and an octagonal stone pedestal. Local studio lighting, a generated PMREM environment and self-shadowing give it a carved-marble look. GSAP drives the entry, statue sway, scale-beam tilt, drifting dust and pointer parallax. Falls back to a static `.statue-fallback` when WebGL/Three.js/scan data is unavailable; reduced-motion users get a static statue and no entrance animations.
 - **GitHub link**: "Star on GitHub" button in the header, mobile menu and footer pointing to `https://github.com/faizanusmani20/Aapka-Adhikaar`.
 
 ## 8. UI/UX changes
 
-- Same brand identity (green/amber, Manrope-like headings via system stack) with a clean, light-only theme; navigation has Find my rights · Documents · Tools · Helplines · About plus Install (when available), Star on GitHub and "Get help".
+- Same brand identity (green/amber, Manrope-like headings via system stack) with a clean, light-only theme; the site is split into six true pages (`index.html`, `rights.html`, `documents.html`, `tools.html`, `helplines.html`, `about.html`) with shared header/footer, active-page highlighting, Previous/Next pager cards and slide/fade page transitions (skipped for reduced motion, modified clicks, external links and hash-only links).
+- Navigation: Rights library · Documents · Tools · Helplines · About plus Install (when available), Star on GitHub and "Get help" (links to the home search box).
 - Mobile navigation: hamburger menu under 900px with dropdown links, GitHub star link and CTA; closes on link click, Escape, outside click or resize to desktop.
-- Hero: GSAP-animated headline/copy/CTA and a realistic Three.js marble Lady Justice statue (sword, bronze scales, stone pedestal) with floating info cards and "Lady Justice — the law is blind" caption.
-- Topic grid + category chips generated from KB metadata (single source of truth).
-- Result card adds "Documents to keep" and "Where to go / help" sections, match confidence, related topics, and actions (Copy, Save, Share, Listen, Download .txt).
+- Home hero: GSAP-animated headline/copy/CTA and a realistic Three.js marble Lady Justice statue (sword, bronze scales, stone pedestal) with floating info cards and "Lady Justice — the law is blind" caption; other pages skip Three.js and show a compact page header.
+- Topic grid links to the Rights library by category; category chips on the home search filter matching in place (single source of truth from KB metadata).
+- Result card adds "Documents to keep", "Where to go / help", match confidence, related topics, "Take it further" cards (generator / deadline / library), and actions (Copy, Save, Share, Listen, Download .txt, checkbox checklist with progress).
+- Library cards show category, law, a short snippet and checklist progress; guide detail pages have Previous/Next guide navigation and real links; searching supports multiple words across title, law, category, facts, steps and documents.
 - Compact, scannable layout: horizontal icon+text topic cards, dense multi-column helpline cards, pill-style hero proof points, section accent bars, a filled topbar CTA and a service-worker update auto-reload so new styles appear without manual cache clearing.
 - Mobile-first responsive polish: horizontally scrollable chip/doc tab rows, touch-friendly controls, 16px inputs (no iOS zoom), stacked tool/card layouts, no horizontal page overflow at 320–1440px.
 
 ## 9. Testing & verification
 
-- `node --test tests/matcher.test.mjs`:
+- `node --test tests/matcher.test.mjs tests/content.test.mjs`:
   - KB integrity (unique ids, valid categories, non-empty fields, Devanagari + Hinglish keywords present).
-  - English, Hinglish, Devanagari and typo queries resolve to expected entries.
-  - Stopword-only / garbage queries return no match.
-  - Category filtering works.
+  - English, Hinglish, Devanagari and typo queries resolve to expected entries; stopword-only/garbage queries return no match; category filtering works.
+  - Generator, glossary, guide-action target, helpline, deadline `.ics` and Section 12 legal-aid eligibility checks.
 - Syntax check every JS file with `node --check`.
-- Headless Chrome smoke checks: light-only theme, GitHub star links, local GSAP/Three.js load + Lady Justice hero (or WebGL fallback), mobile menu behaviour, no external requests, PWA/service-worker offline reload, and no horizontal overflow at 320–1440px.
+- Headless Chrome smoke checks: light-only theme, GitHub star links, local GSAP/Three.js load + Lady Justice hero (or WebGL fallback), mobile menu behaviour, no external requests, all six pages and deep links (`?guide=`, `?gen=`, `?deadline=`), slide transitions, PWA/service-worker offline navigation (including query URLs), and no horizontal overflow at 320–1440px.
 - Manual smoke checks via a local static server (PWA/service worker) and direct `file://` open.
 
 ## 10. Rollout order
@@ -167,4 +186,6 @@ Tabs with dynamic forms, live draft preview, validation, copy, download `.txt`, 
 
 - Laws, fee amounts, helpline numbers and portal names change; app content is educational and needs periodic review.
 - Speech recognition/voice support depends on browser and may require internet despite the rest of the app being offline.
-- localStorage data is per-browser/device and can be cleared by the user.
+- localStorage data is per-browser/device and can be cleared by the user; the backup export is the only way to move it between browsers.
+- The legal-aid eligibility checker uses self-declared Section 12 categories and does not verify documents or hard-code State/UT income limits; only the DLSA can confirm eligibility.
+- Generated drafts, deadlines and guidance are educational starting points and must be reviewed against current rules, formats, fees and facts before filing.

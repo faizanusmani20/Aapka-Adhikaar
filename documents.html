@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Create ready-to-review RTI applications, consumer complaints, police complaints, rent notices, labour complaints, cheque notices, cyber complaints, POSH complaints and legal aid applications offline.">
+<meta name="theme-color" content="#176b55">
+<title>Document Studio — Adhikaar</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>
+(function () {
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    var manifest = document.createElement("link");
+    manifest.rel = "manifest";
+    manifest.href = "manifest.webmanifest";
+    document.head.appendChild(manifest);
+  }
+})();
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <nav class="nav" aria-label="Primary navigation">
+    <a href="index.html" class="brand" aria-label="Adhikaar home">
+      <span class="logo" aria-hidden="true"></span>
+      <span class="brand-name">Adhikaar<span class="brand-dot">.</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="rights.html">Rights library</a>
+      <a href="documents.html" aria-current="page">Documents</a>
+      <a href="tools.html">Tools</a>
+      <a href="helplines.html">Helplines</a>
+      <a href="about.html">About</a>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn install-btn" id="installBtn" type="button" hidden title="Install Adhikaar as an app">Install</button>
+      <a class="github-star" href="https://github.com/faizanusmani20/Aapka-Adhikaar" target="_blank" rel="noopener noreferrer" aria-label="Star Aapka-Adhikaar on GitHub" title="Star this project on GitHub">
+        <svg class="gh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span class="gh-label">Star on GitHub</span>
+        <svg class="gh-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2l2.9 6.26 6.85.62-5.18 4.53 1.55 6.73L12 16.7l-6.12 3.44 1.55-6.73L2.25 8.88l6.85-.62L12 2z"/></svg>
+      </a>
+      <a class="nav-cta" href="index.html#searchBox">Get help →</a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <div class="mobile-menu" id="mobileMenu" role="navigation" aria-label="Mobile navigation">
+    <a class="mobile-link" href="index.html">Home <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="rights.html">Rights library <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="documents.html" aria-current="page">Documents <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="tools.html">Tools &amp; deadlines <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="helplines.html">Helplines &amp; legal aid <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="about.html">About <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="https://github.com/faizanusmani20/Aapka-Adhikaar" target="_blank" rel="noopener noreferrer">Star on GitHub <span aria-hidden="true">★</span></a>
+    <a class="primary-btn mobile-cta" href="index.html#searchBox">Describe your problem →</a>
+  </div>
+</header>
+
+<main class="page-main" id="main">
+  <section class="page-head container">
+    <span class="page-kicker">Document studio</span>
+    <h1>Turn your problem into the first draft.</h1>
+    <p>Pick a template, fill in what you know and get a structured draft you can copy, download, print or listen to. Drafts auto-save in this browser, and nothing is uploaded anywhere.</p>
+  </section>
+
+  <section class="section container" id="documents">
+    <span id="rti" class="anchor-compat" aria-hidden="true"></span>
+    <div class="section-head">
+      <div>
+        <h2>Document generators</h2>
+        <p>Ready-to-review drafts following the usual format for each authority. Fill blanks, attach copies and verify current rules and fees before submitting.</p>
+      </div>
+      <span class="status-pill" id="docCount">11 templates</span>
+    </div>
+
+    <div class="doc-tabs" id="docTabs" role="tablist" aria-label="Document types"></div>
+
+    <div class="doc-workspace">
+      <div class="doc-form-card">
+        <div class="form-head">
+          <strong id="docTitle">RTI Application</strong>
+          <span class="status-pill" id="docBadge">Sec 6(1) RTI Act 2005</span>
+        </div>
+        <div class="doc-fields" id="docFields"></div>
+        <div class="rti-actions">
+          <button class="primary-btn" id="docGenerate" type="button">Generate document →</button>
+          <button class="example-rti" id="docExample" type="button">Fill example</button>
+          <button class="example-rti" id="docClear" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div class="doc-preview-card" id="docPreviewCard">
+        <div class="rti-result-head">
+          <strong>Your draft</strong><span class="rti-badge" id="docDraftBadge">Draft</span>
+        </div>
+        <div class="rti-output" id="docOutput" tabindex="0"></div>
+        <div class="rti-actions-bottom" id="docActions">
+          <button class="secondary-btn" id="docCopy" type="button">Copy</button>
+          <button class="secondary-btn" id="docDownload" type="button">Download .txt</button>
+          <button class="secondary-btn" id="docPrint" type="button">Print</button>
+          <button class="secondary-btn" id="docListen" type="button">Listen</button>
+        </div>
+        <div class="result-note">
+          <strong>Note:</strong> Drafts are saved only in this browser and are educational templates, not legal advice. Review everything, fill blanks and verify current rules, fees and formats before submitting.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="page-pager container" aria-label="Page navigation">
+    <a class="pager-card prev" href="rights.html">
+      <span class="pager-kicker"><span aria-hidden="true">←</span> Previous</span>
+      <strong>Rights library</strong>
+      <small>All 61 guides, searchable by problem or topic</small>
+    </a>
+    <a class="pager-card next" href="tools.html">
+      <span class="pager-kicker">Next <span aria-hidden="true">→</span></span>
+      <strong>Deadlines &amp; tools</strong>
+      <small>Calculate dates, save cases, export backups</small>
+    </a>
+  </nav>
+</main>
+
+<footer>
+  <div class="container footer-row">
+    <div class="footer-identity">
+      <span class="footer-brand">Adhikaar.</span>
+      <a class="footer-github" href="https://github.com/faizanusmani20/Aapka-Adhikaar" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        Star on GitHub
+      </a>
+    </div>
+    <div class="footer-right">
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="rights.html">Rights library</a>
+        <a href="documents.html">Documents</a>
+        <a href="tools.html">Tools</a>
+        <a href="helplines.html">Helplines</a>
+        <a href="about.html">About</a>
+      </nav>
+      <span class="footer-note">
+        A student project for civic and legal awareness. Guidance and generated documents are informational and are not a substitute
+        for professional legal advice. Laws, fees, timelines and helpline numbers can change — verify current rules before filing.
+        Works offline; everything you type stays on this device.
+      </span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="js/kb.js"></script>
+<script src="js/matcher.js"></script>
+<script src="js/generators.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/glossary.js"></script>
+<script src="js/guide-actions.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

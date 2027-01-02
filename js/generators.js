@@ -671,6 +671,109 @@
           `Place: ${clean(v.place) || "__________________"}`
         ].join("\n");
       }
+    },
+
+    /* 11. LEGAL AID APPLICATION (NALSA / DLSA) */
+    {
+      id: "legal-aid",
+      label: "Legal Aid Application",
+      badge: "Sec 12 Legal Services Authorities Act 1987",
+      filename: "Adhikaar_Legal_Aid_Application.txt",
+      fields: [
+        { id: "state", label: "State / Union Territory", type: "text", required: true, placeholder: "e.g. Uttar Pradesh" },
+        { id: "district", label: "District / DLSA office", type: "text", required: true, placeholder: "e.g. Mathura" },
+        { id: "name", label: "Your full name", type: "text", required: true, placeholder: "e.g. Rohit Sharma" },
+        { id: "gender", label: "Gender", type: "select", options: ["Male", "Female", "Other", "Prefer not to say"] },
+        { id: "age", label: "Age", type: "text", placeholder: "e.g. 34" },
+        { id: "address", label: "Residential address", type: "textarea", required: true, placeholder: "House no., street, village/town, district, state, PIN" },
+        { id: "contact", label: "Phone / email", type: "text", placeholder: "e.g. 98xxxxxx / name@example.com" },
+        { id: "occupation", label: "Occupation / employment status", type: "text", placeholder: "e.g. daily-wage worker, unemployed, student" },
+        { id: "nationality", label: "Nationality", type: "text", placeholder: "e.g. Indian" },
+        { id: "scst", label: "I belong to a Scheduled Caste or Scheduled Tribe", type: "checkbox" },
+        { id: "income", label: "Annual family income (Rs.)", type: "text", placeholder: "e.g. 120000. State income limits vary." },
+        { id: "category", label: "Eligibility category that applies (if any)", type: "select", options: [
+          "Woman or child",
+          "Member of a Scheduled Caste or Scheduled Tribe",
+          "Person with disability / mental illness",
+          "Industrial workman",
+          "Person in custody",
+          "Victim of trafficking, disaster, ethnic violence or caste atrocity",
+          "Low-income household (within state limit)",
+          "Other / not sure"
+        ] },
+        { id: "caseType", label: "Nature of the legal problem", type: "select", options: [
+          "Civil matter", "Criminal matter", "Family / matrimonial matter", "Land / revenue matter",
+          "Labour / employment matter", "Consumer matter", "Other"
+        ] },
+        { id: "court", label: "Court / authority where the matter is pending or will be filed (if known)", type: "text", placeholder: "e.g. District Court, Mathura / not filed yet" },
+        { id: "facts", label: "Brief facts of your problem", type: "textarea", required: true, rows: 4, placeholder: "What happened, when, and what you need help with" },
+        { id: "reason", label: "Why do you need free legal aid?", type: "textarea", required: true, rows: 2, placeholder: "e.g. I cannot afford a lawyer and need help filing a case" },
+        { id: "documents", label: "Documents you can attach (optional)", type: "textarea", rows: 2, placeholder: "e.g. Aadhaar, income certificate, notices, FIR copy, rent agreement" },
+        { id: "place", label: "Place", type: "text", placeholder: "e.g. Mathura" }
+      ],
+      example: {
+        state: "Uttar Pradesh", district: "Mathura", name: "Rohit Sharma", gender: "Male", age: "34",
+        address: "12, Krishna Nagar, Mathura, Uttar Pradesh 281001", contact: "98xxxxxx01",
+        occupation: "Daily-wage worker", nationality: "Indian", scst: false, income: "120000",
+        category: "Low-income household (within state limit)", caseType: "Labour / employment matter",
+        court: "District Court, Mathura", facts: "My employer has not paid my wages for the last three months despite repeated written requests. I want to file a complaint before the Labour Commissioner/Court but cannot afford a lawyer.",
+        reason: "I am a daily-wage worker with no savings and cannot pay for a lawyer or court expenses.",
+        documents: "Aadhaar card, wage slips, bank statement, written requests to the employer, appointment letter",
+        place: "Mathura"
+      },
+      build(v) {
+        const state = clean(v.state) || "[State / Union Territory]";
+        const district = clean(v.district) || "[District]";
+        const name = clean(v.name) || "[Your Name]";
+        const age = clean(v.age);
+        const nationality = clean(v.nationality) || "Indian";
+        const category = clean(v.category);
+        const scst = yesNo(v.scst);
+        const income = clean(v.income);
+        const court = clean(v.court);
+        return [
+          "To,",
+          "The Secretary / Front Office,",
+          `District Legal Services Authority (DLSA), ${district},`,
+          state,
+          "",
+          "Subject: Application for free legal aid under Section 12 of the Legal Services Authorities Act, 1987",
+          "",
+          "Respected Sir/Madam,",
+          "",
+          "I respectfully submit the following particulars for your consideration:",
+          "",
+          `1. Name: ${name}${age ? `, Age: ${age}` : ""}${clean(v.gender) ? `, Gender: ${clean(v.gender)}` : ""}`,
+          `2. Address: ${clean(v.address) || "[Your Address]"}`,
+          ...(clean(v.contact) ? [`3. Contact: ${clean(v.contact)}`] : []),
+          `4. Occupation / employment status: ${clean(v.occupation) || "[Occupation / employment status]"}`,
+          `5. Nationality: ${nationality}`,
+          `6. Eligibility category: ${category || "Not sure — please guide me"}${scst ? "; Scheduled Caste / Scheduled Tribe (certificate enclosed or will be produced)" : ""}.`,
+          `7. Annual family income: Rs. ${income || "[Annual income]"} (income proof enclosed or will be produced).`,
+          `8. Nature of the legal problem: ${clean(v.caseType) || "[Nature of the legal problem]"}.`,
+          ...(court ? [`9. Court / authority concerned: ${court}.`] : []),
+          "",
+          "Brief facts of the problem:",
+          clean(v.facts) || "[Describe what happened and what help you need]",
+          "",
+          "Reason for seeking free legal aid:",
+          clean(v.reason) || "[Explain why you cannot afford a lawyer]",
+          "",
+          "I request that I may be provided free legal aid, including the assistance of a lawyer, preparation of the necessary petition/application, and such other legal services as I may be entitled to under the Legal Services Authorities Act, 1987. I am willing to produce any further documents or affidavit that may be required.",
+          ...(clean(v.documents) ? ["", `Documents enclosed / available: ${clean(v.documents)}`] : []),
+          "",
+          "I declare that the facts stated above are true to the best of my knowledge and belief.",
+          "",
+          "Thanking you,",
+          "",
+          "Yours faithfully,",
+          name,
+          `Date: ${todayLong()}`,
+          `Place: ${clean(v.place) || "__________________"}`,
+          "",
+          "Note: You can apply in person at your DLSA front office, by post/email, by calling 15100, or online through the NALSA Legal Services Management System (https://scourtapp.nic.in/LSMS_New/). This draft is an educational template — the Legal Services Authority decides eligibility and may ask for additional documents."
+        ].join("\n");
+      }
     }
   ];
 

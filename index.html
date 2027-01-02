@@ -27,16 +27,16 @@
 
 <header class="topbar">
   <nav class="nav" aria-label="Primary navigation">
-    <a href="#top" class="brand" aria-label="Adhikaar home">
+    <a href="index.html" class="brand" aria-label="Adhikaar home">
       <span class="logo" aria-hidden="true"></span>
       <span class="brand-name">Adhikaar<span class="brand-dot">.</span></span>
     </a>
     <div class="nav-links">
-      <a href="#rights">Find my rights</a>
-      <a href="#documents">Documents</a>
-      <a href="#tools">Tools</a>
-      <a href="#helplines">Helplines</a>
-      <a href="#about">About</a>
+      <a href="rights.html">Rights library</a>
+      <a href="documents.html">Documents</a>
+      <a href="tools.html">Tools</a>
+      <a href="helplines.html">Helplines</a>
+      <a href="about.html">About</a>
     </div>
     <div class="nav-actions">
       <button class="icon-btn install-btn" id="installBtn" type="button" hidden title="Install Adhikaar as an app">Install</button>
@@ -45,24 +45,25 @@
         <span class="gh-label">Star on GitHub</span>
         <svg class="gh-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2l2.9 6.26 6.85.62-5.18 4.53 1.55 6.73L12 16.7l-6.12 3.44 1.55-6.73L2.25 8.88l6.85-.62L12 2z"/></svg>
       </a>
-      <a class="nav-cta" href="#rights">Get help →</a>
+      <a class="nav-cta" href="index.html#searchBox">Get help →</a>
       <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
     </div>
   </nav>
   <div class="mobile-menu" id="mobileMenu" role="navigation" aria-label="Mobile navigation">
-    <a class="mobile-link" href="#rights">Find my rights <span aria-hidden="true">→</span></a>
-    <a class="mobile-link" href="#documents">Documents <span aria-hidden="true">→</span></a>
-    <a class="mobile-link" href="#tools">Tools &amp; deadlines <span aria-hidden="true">→</span></a>
-    <a class="mobile-link" href="#helplines">Helplines <span aria-hidden="true">→</span></a>
-    <a class="mobile-link" href="#about">About <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="index.html" aria-current="page">Home <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="rights.html">Rights library <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="documents.html">Documents <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="tools.html">Tools &amp; deadlines <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="helplines.html">Helplines &amp; legal aid <span aria-hidden="true">→</span></a>
+    <a class="mobile-link" href="about.html">About <span aria-hidden="true">→</span></a>
     <a class="mobile-link" href="https://github.com/faizanusmani20/Aapka-Adhikaar" target="_blank" rel="noopener noreferrer">Star on GitHub <span aria-hidden="true">★</span></a>
-    <a class="primary-btn mobile-cta" href="#rights">Get help →</a>
+    <a class="primary-btn mobile-cta" href="index.html#searchBox">Describe your problem →</a>
   </div>
 </header>
 
-<main id="main">
+<main class="page-main" id="main">
   <!-- HERO -->
   <section class="hero container" id="top">
     <div>
@@ -79,8 +80,8 @@
         <span>✓ No legal jargon</span>
       </div>
       <div class="hero-cta">
-        <a class="primary-btn hero-btn" href="#rights">Find my rights →</a>
-        <a class="secondary-btn hero-btn" href="#documents">Create a document</a>
+        <a class="primary-btn hero-btn" href="#searchBox">Find my rights <span class="btn-arrow" aria-hidden="true">→</span></a>
+        <a class="secondary-btn hero-btn" href="documents.html">Create a document</a>
       </div>
     </div>
     <div class="hero-visual" aria-hidden="true">
@@ -104,9 +105,9 @@
     <div class="section-head">
       <div>
         <h2>What can we help with?</h2>
-        <p>Pick a topic or describe your situation below. 60+ plain-language guides across 15 areas.</p>
+        <p>Pick a topic to browse the library, or describe your situation below. 61 plain-language guides across 15 areas.</p>
       </div>
-      <a class="section-link" href="#searchBox">Describe a problem →</a>
+      <a class="section-link" href="rights.html">Open full library <span aria-hidden="true">→</span></a>
     </div>
     <div class="topic-grid" id="topicGrid"></div>
   </section>
@@ -125,6 +126,7 @@
 
         <div class="chips" id="categoryRow" aria-label="Problem categories"></div>
 
+        <div class="search-wrap">
         <div class="search-box">
           <textarea id="queryInput" maxlength="600"
             aria-label="Describe your problem"
@@ -136,6 +138,8 @@
               <button class="clear-btn" id="clearQuery" type="button">Clear</button>
             </div>
           </div>
+        </div>
+        <div class="query-suggestions" id="querySuggestions" role="listbox" aria-label="Matching topics" hidden></div>
         </div>
 
         <div class="voice-row" id="voiceRow">
@@ -149,7 +153,7 @@
 
         <div class="search-actions">
           <button class="primary-btn" id="submitBtn" type="button">
-            <span class="btn-label">Get my guidance</span><span class="btn-arrow">→</span>
+            <span class="btn-label">Get my guidance</span><span class="btn-arrow" aria-hidden="true">→</span>
           </button>
           <span class="keyboard">Ctrl / ⌘ + Enter</span>
         </div>
@@ -177,114 +181,47 @@
     </div>
   </section>
 
-  <!-- DOCUMENT GENERATORS -->
-  <section class="section container" id="documents">
-    <span id="rti" class="anchor-compat" aria-hidden="true"></span>
+  <!-- MORE WAYS TO GET HELP -->
+  <section class="section container explore-section" id="explore">
     <div class="section-head">
       <div>
-        <h2>Document generators</h2>
-        <p>Create ready-to-review drafts offline. Copy, download, print or listen — drafts auto-save on this device.</p>
+        <h2>More ways to get help</h2>
+        <p>Everything else you need after reading your rights — drafts, dates and who to call.</p>
       </div>
-      <span class="status-pill" id="docCount">6 templates</span>
     </div>
-
-    <div class="doc-tabs" id="docTabs" role="tablist" aria-label="Document types"></div>
-
-    <div class="doc-workspace">
-      <div class="doc-form-card">
-        <div class="form-head">
-          <strong id="docTitle">RTI Application</strong>
-          <span class="status-pill" id="docBadge">Sec 6(1) RTI Act 2005</span>
-        </div>
-        <div class="doc-fields" id="docFields"></div>
-        <div class="rti-actions">
-          <button class="primary-btn" id="docGenerate" type="button">Generate document →</button>
-          <button class="example-rti" id="docExample" type="button">Fill example</button>
-          <button class="example-rti" id="docClear" type="button">Clear</button>
-        </div>
-      </div>
-
-      <div class="doc-preview-card" id="docPreviewCard">
-        <div class="rti-result-head">
-          <strong>Your draft</strong><span class="rti-badge" id="docDraftBadge">Draft</span>
-        </div>
-        <div class="rti-output" id="docOutput" tabindex="0"></div>
-        <div class="rti-actions-bottom" id="docActions">
-          <button class="secondary-btn" id="docCopy" type="button">Copy</button>
-          <button class="secondary-btn" id="docDownload" type="button">Download .txt</button>
-          <button class="secondary-btn" id="docPrint" type="button">Print</button>
-          <button class="secondary-btn" id="docListen" type="button">Listen</button>
-        </div>
-        <div class="result-note">
-          <strong>Note:</strong> Drafts are saved only in this browser. Review everything, fill blanks and verify current rules, fees and formats before submitting.
-        </div>
-      </div>
+    <div class="feature-grid">
+      <a class="feature-card" href="documents.html">
+        <span class="feature-icon" aria-hidden="true">✍</span>
+        <span class="feature-kicker">11 templates</span>
+        <h3>Write the first draft</h3>
+        <p>RTI applications and appeals, consumer complaint, police complaint, rent notice, labour complaint, cheque notice, cyber complaint, POSH complaint and legal aid application.</p>
+        <span class="feature-link">Open documents <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="feature-card" href="tools.html">
+        <span class="feature-icon" aria-hidden="true">⏱</span>
+        <span class="feature-kicker">Dates &amp; reminders</span>
+        <h3>Check your deadlines</h3>
+        <p>Work out RTI, consumer, cheque-bounce, POSH and insurance timelines, download calendar reminders, and keep saved cases, notes and checklists on this device.</p>
+        <span class="feature-link">Open tools <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="feature-card" href="helplines.html">
+        <span class="feature-icon" aria-hidden="true">☎</span>
+        <span class="feature-kicker">Help near you</span>
+        <h3>Find helplines &amp; free legal aid</h3>
+        <p>28 national helplines and portals, a State/UT legal services finder and a quick check on whether you may qualify for free legal aid under Section 12.</p>
+        <span class="feature-link">Open helplines <span aria-hidden="true">→</span></span>
+      </a>
     </div>
   </section>
 
-  <!-- TOOLS -->
-  <section class="section container" id="tools">
-    <div class="section-head">
-      <div>
-        <h2>Deadlines &amp; saved cases</h2>
-        <p>Track important legal timelines and revisit the guidance you saved on this device.</p>
-      </div>
-    </div>
-    <div class="tool-grid">
-      <div class="search-card">
-        <h3 class="card-title">Deadline calculator</h3>
-        <p class="card-sub">Choose a filing or waiting period, enter the start date, and see your deadlines.</p>
-        <div class="field">
-          <label for="deadlineType">Scenario</label>
-          <select id="deadlineType"></select>
-        </div>
-        <div class="field">
-          <label for="deadlineDate" id="deadlineDateLabel">Start date</label>
-          <input type="date" id="deadlineDate">
-        </div>
-        <button class="primary-btn" id="calcDeadline" type="button">Calculate deadlines</button>
-        <div class="deadline-result" id="deadlineResult" aria-live="polite"></div>
-      </div>
-
-      <div class="search-card">
-        <div class="card-top">
-          <div>
-            <h3 class="card-title">Saved cases</h3>
-            <p class="card-sub">Guidance you save is stored only in this browser.</p>
-          </div>
-          <span class="status-pill" id="historyCount">0 saved</span>
-        </div>
-        <div class="history-list" id="historyList"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- HELPLINES -->
-  <section class="section container" id="helplines">
-    <div class="section-head">
-      <div>
-        <h2>Helplines &amp; free legal aid</h2>
-        <p>Key national numbers and portals. Numbers, schemes and links can change — verify before relying on them.</p>
-      </div>
-    </div>
-    <div class="helpline-search">
-      <input id="helplineSearch" type="search" placeholder="Search: cyber, women, consumer, legal aid, pension…" aria-label="Search helplines">
-    </div>
-    <div class="helpline-grid" id="helplineGrid"></div>
-
-    <div class="aid-callout">
-      <h3>Free legal aid (NALSA / DLSA)</h3>
-      <p>
-        If you cannot afford a lawyer, you may be eligible for free legal aid through the District Legal Services Authority (DLSA)
-        in your district court. Call <strong>15100</strong> or visit <a href="https://nalsa.gov.in" target="_blank" rel="noopener">nalsa.gov.in</a>.
-        Legal aid can include a free lawyer, drafting help, court-fee exemption and Lok Adalat/mediation support.
-      </p>
-      <p class="aid-eligibility">
-        <strong>Commonly eligible:</strong> women, children, SC/ST members, persons with disabilities, industrial workmen,
-        persons in custody, victims of trafficking/disaster/ethnic violence, and persons whose income is below the state limit.
-      </p>
-    </div>
-  </section>
+  <nav class="page-pager container" aria-label="Next page">
+    <span class="pager-spacer" aria-hidden="true"></span>
+    <a class="pager-card next" href="rights.html">
+      <span class="pager-kicker">Next <span aria-hidden="true">→</span></span>
+      <strong>Browse the Rights library</strong>
+      <small>All 61 guides, searchable by problem or topic</small>
+    </a>
+  </nav>
 </main>
 
 <footer id="about">
@@ -296,11 +233,20 @@
         Star on GitHub
       </a>
     </div>
-    <span class="footer-note">
-      A student project for civic and legal awareness. Guidance and generated documents are informational and are not a substitute
-      for professional legal advice. Laws, fees, timelines and helpline numbers can change — verify current rules before filing.
-      Works offline; everything you type stays on this device.
-    </span>
+    <div class="footer-right">
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="rights.html">Rights library</a>
+        <a href="documents.html">Documents</a>
+        <a href="tools.html">Tools</a>
+        <a href="helplines.html">Helplines</a>
+        <a href="about.html">About</a>
+      </nav>
+      <span class="footer-note">
+        A student project for civic and legal awareness. Guidance and generated documents are informational and are not a substitute
+        for professional legal advice. Laws, fees, timelines and helpline numbers can change — verify current rules before filing.
+        Works offline; everything you type stays on this device.
+      </span>
+    </div>
   </div>
 </footer>
 
@@ -312,6 +258,8 @@
 <script src="js/matcher.js"></script>
 <script src="js/generators.js"></script>
 <script src="js/tools.js"></script>
+<script src="js/glossary.js"></script>
+<script src="js/guide-actions.js"></script>
 <script src="js/statue-data.js"></script>
 <script src="js/hero.js"></script>
 <script src="js/app.js"></script>

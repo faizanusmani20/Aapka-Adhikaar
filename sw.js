@@ -1,8 +1,13 @@
 /* Adhikaar service worker — offline app shell (cache-first, versioned). */
-const CACHE_NAME = "adhikaar-v6";
+const CACHE_NAME = "adhikaar-v8";
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./rights.html",
+  "./documents.html",
+  "./tools.html",
+  "./helplines.html",
+  "./about.html",
   "./style.css",
   "./manifest.webmanifest",
   "./vendor/gsap.min.js",
@@ -11,6 +16,8 @@ const APP_SHELL = [
   "./js/matcher.js",
   "./js/generators.js",
   "./js/tools.js",
+  "./js/glossary.js",
+  "./js/guide-actions.js",
   "./js/statue-data.js",
   "./js/hero.js",
   "./js/app.js",
@@ -46,12 +53,17 @@ self.addEventListener("fetch", event => {
     event.respondWith(
       fetch(request)
         .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
+          // Only keep clean page URLs in the cache; query variants (?guide=, ?deadline=)
+          // are resolved offline from the cached page via ignoreSearch below.
+          if (response && response.ok && !url.search) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
+          }
           return response;
         })
         .catch(() =>
-          caches.match(request).then(hit => hit || caches.match("./index.html"))
+          caches.match(request, { ignoreSearch: true })
+            .then(hit => hit || caches.match("./index.html"))
         )
     );
     return;
